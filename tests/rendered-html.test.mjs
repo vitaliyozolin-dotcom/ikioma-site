@@ -42,7 +42,7 @@ test("all page anchors and local assets resolve", async () => {
 test("shows the latest approved family scenes, a clear plan and household expense choices", async () => {
   const architecture = plain.match(/<section[^>]*id="architecture"[\s\S]*?<\/section>/)?.[0];
   assert.ok(architecture);
-  assert.match(architecture, /src="\/vela\/vela-family-dinner-display\.webp"/);
+  assert.match(architecture, /src="\/vela\/vela-kitchen-living-display\.webp"/);
   const captions = ["Кухня-гостиная", "Завтрак", "Мультфильм", "Рисование", "Терраса", "Тёмная спальня", "Светлая спальня", "Санузел"];
   assert.equal((architecture.match(/class="vl-view-tab"/g) || []).length, captions.length);
   for (const label of captions) assert.ok(architecture.includes(label), label);

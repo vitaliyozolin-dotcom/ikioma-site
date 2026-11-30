@@ -69,16 +69,16 @@
       "thumb": "/vela/graphite-facade-sunset-thumb.webp"
     },
     {
-      "src": "/vela/vela-family-dinner.webp",
-      "small": "/vela/vela-family-dinner-760.webp",
+      "src": "/vela/vela-kitchen-living.webp",
+      "small": "/vela/vela-kitchen-living-760.webp",
       "label": "Кухня-гостиная",
-      "caption": "Семейный ужин",
-      "alt": "Мама и двое детей за столом между кухней и диваном",
+      "caption": "Вид от обеденного стола",
+      "alt": "Двое детей рисуют за столом между кухней и диваном. Напротив дивана телевизор на стене с лесным панно",
       "note": "Обеденный стол за диваном, кухня вдоль стены и лесное панно за телевизором.",
       "width": 1448,
       "height": 1086,
-      "display": "/vela/vela-family-dinner-display.webp",
-      "thumb": "/vela/vela-family-dinner-thumb.webp"
+      "display": "/vela/vela-kitchen-living-display.webp",
+      "thumb": "/vela/vela-kitchen-living-thumb.webp"
     },
     {
       "src": "/vela/vela-family-breakfast.webp",
