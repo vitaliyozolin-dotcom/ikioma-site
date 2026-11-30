@@ -5,8 +5,8 @@
   "project": "ВЕЛА",
   "headline": "Одноэтажный СИП-дом",
   "intro": "Три спальни, кухня-гостиная 22,2 м² и терраса. Строим в Санкт-Петербурге и Ленинградской области.",
-  "heroImage": "/vela/graphite-facade-daylight.webp",
-  "heroAlt": "Одноэтажный дом с графитовым фасадом и деревянной террасой, вид под углом",
+  "heroImage": "/vela/graphite-facade-evening.webp",
+  "heroAlt": "Одноэтажный дом с графитовым фасадом и деревянной террасой в закатном свете",
   "heroCaption": "Визуализация ВЕЛА · вариант отделки",
   "photos": [
     {
@@ -57,16 +57,16 @@
   ],
   "views": [
     {
-      "src": "/vela/graphite-facade-daylight.webp",
-      "small": "/vela/graphite-facade-daylight-760.webp",
+      "src": "/vela/graphite-facade-evening.webp",
+      "small": "/vela/graphite-facade-evening-760.webp",
       "label": "Фасад",
       "caption": "Графитовый фасад и деревянная терраса",
-      "alt": "Одноэтажный дом с графитовым фасадом и деревянной террасой, вид под углом",
+      "alt": "Одноэтажный дом с графитовым фасадом и деревянной террасой в закатном свете",
       "note": "Графитовая облицовка и крытая терраса из светлого дерева.",
       "width": 1448,
       "height": 1086,
-      "display": "/vela/graphite-facade-daylight-display.webp",
-      "thumb": "/vela/graphite-facade-daylight-thumb.webp"
+      "display": "/vela/graphite-facade-evening-display.webp",
+      "thumb": "/vela/graphite-facade-evening-thumb.webp"
     },
     {
       "src": "/vela/vela-family-dinner.webp",
