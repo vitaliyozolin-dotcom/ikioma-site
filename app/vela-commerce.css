@@ -46,7 +46,7 @@
 .vj-story h2 { font-size:clamp(46px,5.2vw,80px);margin-bottom:20px }
 .vj-story .vj-copy>p:not(.vl-kicker),.vj-text p { max-width:52ch;color:var(--vl-muted);font-size:15px }
 .vj-stages { display:grid;gap:0;margin:27px 0;border-top:1px solid #bdc5b9 }
-.vj-stages button { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 12px;border:0;border-bottom:1px solid #bdc5b9;color:#354439;font-size:14px;font-weight:760;text-align:right;background:none }
+.vj-stages button { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:0;border-bottom:1px solid #bdc5b9;color:#354439;font-size:14px;font-weight:760;text-align:right;background:none }
 .vj-stages button span { text-align:left;font-weight:520 }
 .vj-stages button:hover { background:#e5e9dd }
 .vj-stages button[aria-pressed=true] { background:#293f34;color:#fffaf2 }
@@ -58,7 +58,10 @@
 .vj-legend small { margin-right:auto;font-size:13px;font-weight:680 }
 .vj-legend button { width:42px;height:42px;border:1px solid #b5c3b4;color:inherit;background:none;border-radius:50%;font-size:21px }
 .vj-legend button:hover { background:#d8e0d5 }
-.vj-strip { display:grid;grid-template-columns:repeat(6,1fr);gap:7px }
+.vj-caption { margin:0 0 12px;color:var(--vl-muted);font-size:14px;line-height:1.35 }
+.vj-strip { position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(60px,16%,94px);gap:9px;padding:5px 4px 10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#8c9a8d transparent }
+.vj-viewer { min-width:0 }
+.vj-frame img[src="/journal/roof.webp"] { object-position:50% 35% }
 .vj-strip button { border:0;background:none;padding:0;opacity:.76 }
 .vj-strip img { width:100%;height:auto;aspect-ratio:1.25;object-fit:cover }
 .vj-strip button[aria-pressed=true] { outline:2px solid #a94421;outline-offset:2px;opacity:1 }
@@ -90,9 +93,9 @@
   .vj-story,.vj-tech-grid { grid-template-columns:100%;gap:16px }
   .vj-copy { display:contents }
   .vj-story h2,.vj-story .vl-kicker { margin:0 }
-  .vj-stages { display:flex;flex-wrap:wrap;border:0;gap:6px;margin:0 }
-  .vj-stages button { display:block;border:1px solid #aeb6a9;padding:7px 10px;text-align:left;border-radius:5px;font-size:12px;flex-grow:1 }
-  .vj-stages button span { display:block;font-size:11px }
+  .vj-stages { grid-template-columns:repeat(3,minmax(0,1fr));border:0;gap:6px;margin:0 }
+  .vj-stages button { display:block;border:1px solid #aeb6a9;padding:7px clamp(4px,1.8vw,10px);text-align:left;border-radius:5px;font-size:clamp(10.5px,3.04vw,13px) }
+  .vj-stages button span { display:block;font-size:clamp(10px,2.88vw,12px) }
   .vj-viewer { grid-row:5 }
   .vj-frame img { height:clamp(325px,104vw,500px) }
   .vj-top { padding:38px 0 23px }

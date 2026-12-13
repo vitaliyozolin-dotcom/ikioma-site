@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- static site and local webp */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { catalog, estimate, selectionFor } from "./vela-calculations";
 import { GalleryDialog, VelaMedia, FrameIcon, type VelaView, type GalleryState, type OpenGallery } from "./VelaGallery";
 import { LegalFooter } from "./vela-legal";
@@ -23,13 +23,29 @@ const stages = [
 type Chapter = { date: string; label: string; title: string; text: string; photos: VelaView[] };
 type Project = { id: string; title: string; region: string; intro: string; cover: VelaView; chapters: Chapter[] };
 const kelosi: Chapter[] = [
-  { date: "Наружные работы", label: "Фасад", title: "Дом со стороны участка", text: "Видно, как меняется облик дома с появлением кровли, окон и графитовой облицовки.", photos: [catalog.photos[0], catalog.photos[2], catalog.photos[3]] },
-  { date: "Входная группа", label: "Терраса", title: "Под общей крышей", text: "Открытая терраса примыкает к дому. В кадре можно рассмотреть стойки, свес крыши и выход из дома.", photos: [catalog.photos[1]] },
-  { date: "Внутренние работы", label: "Интерьер", title: "Комнаты до отделки", text: "Так выглядят помещения до чистовой отделки. Через окна и проёмы уже видно, как дневной свет попадает в дом.", photos: [catalog.photos[5],catalog.photos[4]] },
+  { date: "26 сентября", label: "Лаги террасы", title: "Выход на террасу",
+    text: "Перед широкими проёмами уложены лаги. Пока настила нет, хорошо видно, на что будут опираться доски террасы.",
+    photos: [shot("terrace-base","26 сентября 2026","Лаги террасы перед проёмами в торцевой стене")] },
+  { date: "30 сентября", label: "Кровля", title: "Дом под крышей",
+    text: "На скате уже лежит кровельное покрытие. Вдоль боковой стены видны рейки, на которые ляжет облицовка фасада.",
+    photos: [shot("roof","30 сентября 2026","Скат крыши и боковая стена перед облицовкой")] },
+  { date: "2 октября", label: "Терраса", title: "Под общей крышей",
+    text: "Шесть дней назад здесь были открытые лаги. Теперь на террасе есть настил, а крыша дома выходит за линию фасада и закрывает вход.",
+    photos: [catalog.photos[0], catalog.photos[1]] },
+  { date: "25 октября", label: "Окна и стены", title: "Снаружи и внутри",
+    text: "На боковой стене видна графитовая облицовка, на задней — два окна. Внутри часть стен уже обшита светлым деревом.",
+    photos: [catalog.photos[3], catalog.photos[2], shot("timber","25 октября 2026","Деревянная обшивка стен и проход в соседнюю комнату")] },
+  { date: "Обзор", label: "Комнаты", title: "До чистовой отделки",
+    text: "Из кухни-гостиной можно выйти на крытую террасу. На втором снимке — одна из спален с окном на участок.",
+    photos: [catalog.photos[5],catalog.photos[4]] },
 ];
 const projects: Project[] = [
-  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "Одноэтажный дом с крытой террасой. В отчёте за 9 сентября 2026 года видна обвязка, а 22 сентября уже стоят стены и каркас перегородок.", cover: catalog.photos[0], chapters: [...stages,...kelosi] },
+  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "9 сентября на участке стояли сваи с обвязкой. 2 октября у дома уже была крытая терраса. Посмотрите, как шла стройка осенью 2026 года.", cover: catalog.photos[0], chapters: [...stages,...kelosi] },
 ];
+
+function photoKey(item: VelaView) {
+  return item.src.split("/").pop()!.replace(/\.webp$/, "");
+}
 
 function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGallery; onVisit: () => void }) {
   const [chapter, setChapter] = useState(() => Math.max(0, project.chapters.findIndex(s => s.photos.includes(project.cover))));
@@ -38,7 +54,28 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
   const photos = project.chapters.flatMap(x => x.photos);
   const selected = step.photos[index];
   const position = photos.indexOf(selected);
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const key = new URLSearchParams(location.search).get("photo");
+    if (!key) return;
+    const i = project.chapters.findIndex(c => c.photos.some(p => photoKey(p) === key));
+    if (i < 0) return;
+    const frame = requestAnimationFrame(() => {
+      setChapter(i);
+      setIndex(project.chapters[i].photos.findIndex(p => photoKey(p) === key));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [project]);
+  useEffect(() => {
+    const bar = strip.current;
+    const active = bar?.children[position] as HTMLElement | undefined;
+    if (bar && active) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+  }, [position]);
   function select(i: number, j = 0) {
+    const url = new URL(location.href);
+    url.searchParams.set("photo", photoKey(project.chapters[i].photos[j]));
+    url.hash = project.id;
+    history.replaceState(history.state, "", url);
     setChapter(i); setIndex(j);
     track("project_stage", { project: project.id, stage: i+1, photo: j+1 });
   }
@@ -62,11 +99,12 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
         <VelaMedia view={selected} sizes="(max-width: 760px) 100vw, 580px" priority={project===projects[0]} />
         <span className="vl-enlarge"><FrameIcon expand/></span>
       </button>
-      <div className="vj-legend"><small aria-live="polite">{position+1} / {photos.length} · {step.date}</small>
+      <div className="vj-legend"><small aria-live="polite">{position+1} / {photos.length} · {selected.label ?? step.label}</small>
         <button type="button" aria-label="Назад по стройке" onClick={() => next(-1)}>←</button>
         <button type="button" aria-label="Дальше по стройке" onClick={() => next(1)}>→</button>
       </div>
-      <div className="vj-strip">{photos.map((item, k) =>
+      <p className="vj-caption" aria-live="polite">{selected.caption}</p>
+      <div ref={strip} className="vj-strip">{photos.map((item, k) =>
         <button key={item.src} type="button" aria-pressed={k===position} aria-label={item.caption} onClick={() => next(k-position)}><VelaMedia view={item} sizes="96px"/></button>)}</div>
     </div>
   </article>;

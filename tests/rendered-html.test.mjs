@@ -118,8 +118,12 @@ test("commercial options, documentation and construction diary survive export", 
   assert.match(page, /id="kelosi"/);
   assert.equal((page.match(/class="vj-story"/g) || []).length, 1);
   assert.ok(plain.includes("Скачать пример сметы"));
-  for (const day of [9,14,16,22]) assert.ok(page.includes(day + " сентября"));
-  for(const name of ["base","floor","walls","gable","panel","inside"]) await access(new URL("journal/"+name+".webp",root));
+  for (const day of [9,14,16,22,26,30]) assert.ok(page.includes(day + " сентября"));
+  for (const day of [2,25]) assert.ok(page.includes(day + " октября"));
+  const photos = [...page.matchAll(/<img [^>]*?src="(\/(?:journal|vela\/kelosi-)[^"]+\.webp)"/g)].map(m=>m[1]);
+  assert.ok(photos.length >= 16);
+  assert.equal(photos.length - 1, new Set(photos).size, "only the selected image should repeat in the filmstrip");
+  for(const name of ["base","floor","walls","gable","panel","inside","terrace-base","roof","timber"]) await access(new URL("journal/"+name+".webp",root));
   for (const price of ["1 725 000", "2 403 000", "2 893 000", "3 959 000"]) assert.ok(plain.includes(price + " ₽"));
   for (const id of ["technology", "construction", "process"]) assert.ok(plain.includes('href="#' + id + '"'));
   assert.ok(catalog.specification.length > 0);
