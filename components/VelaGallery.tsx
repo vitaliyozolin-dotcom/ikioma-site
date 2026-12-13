@@ -152,7 +152,7 @@ export function ConstructionPhotos({ items, open, action }: { items: VelaView[];
   return <section className="vl-section vl-wrap vl-project-proof" tabIndex={-1} id="construction" aria-labelledby="vl-construction-title">
     <div className="vl-section-heading">
       <div><p className="vl-kicker">Объект ИКИОМА</p><h2 id="vl-construction-title">Стройка <em>в Келози</em></h2></div>
-      <div><p>Фотографии объекта ИКИОМА на разных этапах. В дневнике можно проследить, как строили дом от обвязки свай до облицовки фасада и внутренних работ.</p>{action}</div>
+      <div><p>Фотографии объекта ИКИОМА на разных этапах. В дневнике собрали снимки с сентября по декабрь 2026 года — от обвязки свай до остекления террасы и монтажа водоснабжения.</p>{action}</div>
     </div>
     <div className="vl-photos">{items.map((item, index) => <figure key={item.src}>
       <button type="button" className="vl-image-trigger" aria-label={"Увеличить: " + item.caption} onClick={event => open(items, index, event.currentTarget)}>

@@ -7,8 +7,8 @@ import { LegalFooter } from "./vela-legal";
 import VelaLead, { type Land } from "./VelaLead";
 import { track } from "./vela-events";
 
-function shot(id: string, label: string, caption: string): VelaView {
-  return { src: "/journal/" + id + ".webp", width: 707, height: 934, label, caption, alt: caption };
+function shot(id: string, label: string, caption: string, height = 934): VelaView {
+  return { src: "/journal/" + id + ".webp", width: 707, height, label, caption, alt: caption };
 }
 const stages = [
   { date: "9 сентября", label: "Обвязка", title: "Опора для дома", text: "На сваях видна деревянная обвязка. По ней уже можно представить расположение дома на участке.",
@@ -22,6 +22,9 @@ const stages = [
 ];
 type Chapter = { date: string; label: string; title: string; text: string; photos: VelaView[] };
 type Project = { id: string; title: string; region: string; intro: string; cover: VelaView; chapters: Chapter[] };
+const november = shot("november", "8 ноября 2026", "Дом с террасой и графитовым фасадом в Келози", 526);
+const hall = shot("hall", "8 ноября 2026", "Из холла видны две комнаты и окна на участок");
+const living = shot("living", "8 ноября 2026", "Вид из кухни-гостиной на крытую террасу", 526);
 const kelosi: Chapter[] = [
   { date: "26 сентября", label: "Лаги террасы", title: "Выход на террасу",
     text: "Перед широкими проёмами уложены лаги. Пока настила нет, хорошо видно, на что будут опираться доски террасы.",
@@ -34,14 +37,28 @@ const kelosi: Chapter[] = [
     photos: [catalog.photos[0], catalog.photos[1]] },
   { date: "25 октября", label: "Окна и стены", title: "Снаружи и внутри",
     text: "На боковой стене видна графитовая облицовка, на задней — два окна. Внутри часть стен уже обшита светлым деревом.",
-    photos: [catalog.photos[3], catalog.photos[2], shot("timber","25 октября 2026","Деревянная обшивка стен и проход в соседнюю комнату")] },
+    photos: [catalog.photos[3], shot("windows","25 октября 2026","Два окна в деревянном обрамлении на боковом фасаде"), catalog.photos[2], shot("timber","25 октября 2026","Деревянная обшивка стен и проход в соседнюю комнату")] },
+  { date: "26 октября", label: "Остекление", title: "Со стороны террасы",
+    text: "В начале октября на террасу выходили два открытых проёма. Теперь в обоих стоит остекление до пола. Слева от них — входная дверь.",
+    photos: [shot("glazing","26 октября 2026","Входная дверь и остекление со стороны террасы")] },
+  { date: "8 ноября", label: "Дом и холл", title: "Из гостиной на террасу",
+    text: "На первом фото видно, как крыша укрывает террасу по всей ширине дома. На втором — те же два проёма из кухни-гостиной. Последний кадр показывает, как из холла расходятся входы в комнаты.",
+    photos: [november, living, hall] },
+  { date: "4 декабря", label: "Участок", title: "Рядом с домом",
+    text: "Вдоль боковой стены видны два смотровых люка. При планировке дорожек и посадок важно оставить к ним свободный доступ.",
+    photos: [shot("utilities","4 декабря 2026","Два смотровых люка между домом и ограждением")] },
+  { date: "8 декабря", label: "Вода", title: "Ввод воды в дом",
+    text: "На фотографии видны бак, фильтр и манометр. Вокруг узла нужно оставить место для обслуживания и замены фильтра.",
+    photos: [shot("water","8 декабря 2026","Оборудование водоснабжения внутри дома",526)] },
   { date: "Обзор", label: "Комнаты", title: "До чистовой отделки",
     text: "Из кухни-гостиной можно выйти на крытую террасу. На втором снимке — одна из спален с окном на участок.",
     photos: [catalog.photos[5],catalog.photos[4]] },
 ];
 const projects: Project[] = [
-  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "9 сентября на участке стояли сваи с обвязкой. 2 октября у дома уже была крытая терраса. Посмотрите, как шла стройка осенью 2026 года.", cover: catalog.photos[0], chapters: [...stages,...kelosi] },
+  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "9 сентября на участке видна обвязка свай, 2 октября — дом с крытой террасой. Декабрьские кадры показывают, как устроен ввод воды.", cover: november, chapters: [...stages,...kelosi] },
 ];
+
+export const constructionHighlights = [november, catalog.photos[0], catalog.photos[3], living, hall, catalog.photos[4]];
 
 function photoKey(item: VelaView) {
   return item.src.split("/").pop()!.replace(/\.webp$/, "");
@@ -89,13 +106,13 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
       <p className="vl-kicker">{project.region}</p>
       <h2>{project.title}</h2><p>{project.intro}</p>
       <div className="vj-stages" role="group" aria-label={"Этапы · " + project.title}>
-        {project.chapters.map((s,i) => <button key={s.date} type="button" aria-pressed={i===chapter} onClick={() => select(i)}><span>{s.date}</span>{s.label}</button>)}
+        {project.chapters.map((s,i) => <button key={s.date} className={s.date === "Обзор" ? "vj-overview" : undefined} type="button" aria-pressed={i===chapter} onClick={() => select(i)}><span>{s.date}</span>{s.label}</button>)}
       </div>
       <div aria-live="polite" className="vj-text"><h3>{step.title}</h3><p>{step.text}</p></div>
       <button type="button" onClick={onVisit} className="vl-btn vl-btn-primary">Договориться о просмотре <FrameIcon/></button>
     </div>
     <div className="vj-viewer">
-      <button className="vl-image-trigger vj-frame" type="button" aria-label={"Увеличить фото · " + selected.caption} onClick={e => open(photos, position, e.currentTarget)}>
+      <button className="vl-image-trigger vj-frame" data-wide={(selected.width ?? 0) > (selected.height ?? 0)} type="button" aria-label={"Увеличить фото · " + selected.caption} onClick={e => open(photos, position, e.currentTarget)}>
         <VelaMedia view={selected} sizes="(max-width: 760px) 100vw, 580px" priority={project===projects[0]} />
         <span className="vl-enlarge"><FrameIcon expand/></span>
       </button>

@@ -5,7 +5,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { ArchitectureGallery, ConstructionPhotos, FrameIcon, GalleryDialog, VelaMedia, type GalleryState, type OpenGallery } from "./VelaGallery";
 import { track } from "./vela-events";
-import { Technology } from "./BuildJournal";
+import { Technology, constructionHighlights } from "./BuildJournal";
 import VelaPlan from "./VelaPlan";
 import VelaBuilder, { type SavedQuote } from "./VelaBuilder";
 import VelaFinance from "./VelaFinance";
@@ -228,7 +228,7 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
           </div>
         </div>
       </section>
-      <ConstructionPhotos items={catalog.photos} open={openGallery} action={<div className="vj-actions">
+      <ConstructionPhotos items={constructionHighlights} open={openGallery} action={<div className="vj-actions">
         <a className="vl-text-button" href={journal} onClick={()=>track("journal_open",{from:"construction"})}>Дневник стройки <Arrow/></a>
         <button type="button" className="vl-text-button" onClick={() => openLead("visit","Интересует просмотр в Келози.")}>Запросить просмотр <Arrow diagonal /></button>
         <a className="vl-text-button" href="#process" onClick={navigateSection}>Этапы и сроки ↓</a></div>} />
