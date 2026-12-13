@@ -218,3 +218,32 @@
 }
 @media(min-width:761px){.kc-price-jump {display:none}}
 @media(max-width:760px){.vj .vj-viewer {scroll-margin-top:12px}.vj .kc-hero .kc-nav {padding-bottom:10px}}
+
+/* VELA · Каисса */
+.va-block {padding-block:clamp(28px,4vw,60px);border-block:1px solid #2223}
+.va-show,.va-full {background:none;border:0;padding:0;color:inherit;text-align:left;display:block}
+.va-show {display:grid;grid-template-columns:1fr 1fr;align-items:center;width:100%;gap:6%}
+.va-copy {display:grid;justify-items:start}
+.va-show #va-title {font:500 clamp(38px,4.6vw,72px)/.98 "Cormorant Garamond Variable",serif;letter-spacing:-.045em;text-wrap:balance}
+.va-text {display:block;max-width:435px;margin:22px 0;line-height:1.55;text-wrap:pretty}
+.va-open {color:#963918;font-weight:750;border-bottom:1px solid;font-size:15px;padding-bottom:4px}
+.va-open span {margin-left:7px}
+.va-mat {display:block;padding:9% 12%;background:#e8ddcf url(/kaissa/stone.webp) center/cover}
+.va-paper {position:relative;display:block;aspect-ratio:4/3;overflow:hidden;box-shadow:0 12px 20px -7px #36231555,0 1px 4px #47301d40}
+.va-paper img {position:absolute;width:75.95%;height:133.33%;max-width:none;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg) skewX(-.36deg) skewY(.25deg);filter:contrast(1.09) brightness(1.025)}
+.va-paper:after {content:"";position:absolute;inset:0;background:linear-gradient(170deg,#ffefd763,transparent 83%);mix-blend-mode:overlay;pointer-events:none}
+.va-show:hover .va-open {color:#64210d}
+html:has(.va-panel[open]) {overflow:hidden}
+.va-panel {border:0;background:transparent;color:white;margin:auto;padding:0;width:100%;max-width:none;max-height:none}
+.va-panel::backdrop {background:#0b100fee}
+.va-tools {display:flex;justify-content:space-between;margin:auto;width:min(94vw,1536px)}
+.va-tools button {border:0;background:none;color:white;padding:13px 4px;font-size:15px}
+.va-scroll {overflow:auto;max-height:calc(100dvh - 76px);display:flex}
+.va-full {width:min(94vw,calc((100dvh - 84px)*1.333),1536px);margin:auto;cursor:zoom-in;flex:none}
+.va-full.va-zoom {width:1536px;cursor:zoom-out}
+@media(max-width:740px){
+ .va-show {grid-template-columns:1fr;gap:22px}
+ .va-mat {padding:7%}
+ .va-text {margin:14px 0;font-size:15px}
+ .va-full.va-zoom {width:980px}
+}

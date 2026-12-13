@@ -7,6 +7,7 @@ import { ArchitectureGallery, ConstructionPhotos, FrameIcon, GalleryDialog, Vela
 import { track } from "./vela-events";
 import { total as kelosiTotal } from "./kelosi-price";
 import { Technology, constructionHighlights } from "./BuildJournal";
+import VelaAward from "./VelaAward";
 import VelaPlan from "./VelaPlan";
 import VelaBuilder, { type SavedQuote } from "./VelaBuilder";
 import VelaFinance from "./VelaFinance";
@@ -199,6 +200,7 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
       </section>
 
       <ArchitectureGallery items={catalog.views.filter(item => item.src !== catalog.heroImage)} open={openGallery} />
+      <VelaAward />
       <span id="house" />
       <VelaPlan />
 
