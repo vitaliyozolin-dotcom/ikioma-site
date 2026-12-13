@@ -78,3 +78,18 @@ export function monthlyExpenses(values: string[]): number | null {
   const total = amounts.reduce((sum, value) => sum + value, 0);
   return Number.isSafeInteger(total) ? total : null;
 }
+
+export const packages = [
+  { id: "kit", title: "Домокомплект", ids: [] as string[], text: "СИП-панели для сборки по проекту ВЕЛА. Монтаж организуете сами." },
+  { id: "roof", title: "Коробка под кровлей", ids: ["foundation", "assembly", "roof"], text: "Домокомплект, фундамент, сборка и устройство кровли." },
+  { id: "facade", title: "С окнами и фасадом", ids: ["foundation", "assembly", "roof", "windows", "facade"], text: "Коробка под кровлей, окна с ламинацией и отделка фасада." },
+];
+export const pricedPackages = packages.map(item => ({ ...item, amount: estimate(item.ids).total }));
+export function packageFor(quote: Estimate) {
+  const chosen = quote.known.slice(1).map(row => row.id);
+  return packages.find(p => p.ids.length === chosen.length && p.ids.every(id => chosen.includes(id)));
+}
+export function quoteTitle(quote: Estimate) {
+  const name = packageFor(quote)?.title ?? "Свой вариант";
+  return quote.pending.length ? name + " · с дополнениями" : name;
+}

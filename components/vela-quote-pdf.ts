@@ -1,6 +1,6 @@
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import { money, type Estimate } from "./vela-calculations";
+import { quoteTitle, money, type Estimate } from "./vela-calculations";
 
 export async function downloadQuote(quote: Estimate) {
   const response = await fetch("/vela/fonts/noto-sans-report.ttf");
@@ -40,13 +40,13 @@ export async function downloadQuote(quote: Estimate) {
   lines("Предварительный расчёт", 27);
   lines("Цены от " + quote.validFrom.split("-").reverse().join(".") + " · Версия " + quote.version, 10, muted);
   y -= 18;
-  lines("Рассчитанные позиции", 15);
+  lines(quoteTitle(quote), 15);
   quote.known.forEach(item => lines(item.title + " — от " + money(item.price)));
   y -= 10;
   lines("Итого по выбранным ценам · от " + money(quote.total), 18, accent);
   if (quote.pending.length) {
     y -= 18;
-    lines("Рассчитываются индивидуально", 15);
+    lines("Не вошли в сумму · уточним стоимость", 15);
     quote.pending.forEach(item => lines(item.title));
   }
   if (quote.omitted.length) {
@@ -56,7 +56,7 @@ export async function downloadQuote(quote: Estimate) {
   }
   y -= 17;
   lines("Сумма рассчитана по опубликованным стартовым ценам. Окончательная стоимость зависит от участка, состава работ и спецификации, согласованных с ИКИОМА.", 10, muted);
-  lines("ikioma.ru", 11, accent);
+  lines("ikioma.ru   /   +7 (966) 844-90-00", 11, accent);
   const blob = new Blob([await pdf.save() as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement("a"), { href: url, download: "IKIOMA_VELA_calculation.pdf" });

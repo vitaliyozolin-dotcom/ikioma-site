@@ -5,6 +5,7 @@ import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./vela-base.css";
 import "./vela-legal.css";
 import "./vela-master.css";
+import "./vela-commerce.css";
 import { catalog, money } from "@/components/vela-calculations";
 
 const metrikaScript = "(function(m,e,t,r,i,k,a){\nm[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};\nm[i].l=1*new Date();\nfor(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}\nk=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a);\n})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=114376193','ym');\nym(114376193,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:\"dataLayer\",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});";

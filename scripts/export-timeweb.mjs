@@ -19,6 +19,7 @@ const executionContext = {
 };
 
 const staticRoutes = [
+  { route: "/objects", dir: "objects" },
   { route: "/", dir: "" },
   { route: "/na-svoem-uchastke", dir: "na-svoem-uchastke" },
   { route: "/semejnaya-ipoteka", dir: "semejnaya-ipoteka" },

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { catalog, money, mortgage, type Estimate, type MortgageResult } from "./vela-calculations";
+import { useState, useEffect, useRef } from "react";
+import { quoteTitle, catalog, money, mortgage, type Estimate, type MortgageResult } from "./vela-calculations";
 
 type FieldProps = { id: string; label: string; value: string; set: (value: string) => void; min?: number; max?: number; step?: number; placeholder?: string };
 function Field({ id, label, value, set, min = 0, max, step = 1, placeholder }: FieldProps) {
@@ -45,9 +45,15 @@ export default function VelaFinance({ mode, quote, onLead, onMortgage, track }: 
     ? mortgage({ budget: Number(budget), down: Number(down), years: Number(years), rate: Number(rate) })
     : null;
 
+  const lastMode = useRef("");
+  useEffect(() => {
+    if (mode === "mortgage" && lastMode.current !== mode) track("mortgage_calculator_open");
+    lastMode.current = mode;
+  }, [mode, track]);
+
   function updateMortgage(set: (value: string) => void, value: string) {
     set(value);
-    if (!financeUsed) { track("mortgage_calculator_open"); setFinanceUsed(true); }
+    if (!financeUsed) { track("mortgage_input_change"); setFinanceUsed(true); }
   }
 
   function requestExpenses() {
@@ -74,13 +80,19 @@ export default function VelaFinance({ mode, quote, onLead, onMortgage, track }: 
             <Field id="vl-years" label="Срок кредита, лет" value={years} set={value => updateMortgage(setYears, value)} min={catalog.mortgage.minYears} max={catalog.mortgage.maxYears} />
             <Field id="vl-rate" label="Годовая ставка, %" value={rate} set={value => updateMortgage(setRate, value)} max={catalog.mortgage.maxRate} step={0.1} />
           </div>
-          <p className="vl-note">Начальная ставка в калькуляторе — 6% для сценария семейной ипотеки. Условия подтверждает банк. Страховки и комиссии рассчитываются отдельно.</p>
+          <p className="vl-note">Ставка 6% приведена для примера. Банк подтверждает условия и возможность финансирования выбранного объёма работ. Страховки и комиссии рассчитываются отдельно.</p>
           {catalog.mortgage.source && <p><a href={catalog.mortgage.source}>Источник условий финансирования</a></p>}
         </div>
         <div className="vl-finance-result">
           <div aria-live="polite" aria-atomic="true">
             <p className="vl-result-label">Ежемесячный платёж</p>
             <strong className="vl-display-value">{scenario ? money(scenario.payment) : "—"}</strong>
+          </div>
+          <div className="vp-budget">
+            <b>{customBudget === null ? quoteTitle(quote) : "Ваш бюджет"}</b>
+            <p>{customBudget !== null ? "Платёж рассчитан по сумме, которую вы ввели. Проверьте, все ли расходы учтены." : "Платёж учитывает только позиции с опубликованной ценой."}</p>
+            {quote.pending.length > 0 && <div><strong>{customBudget === null ? "Не вошли в сумму" : "Без цены в смете"} · {quote.pending.length}</strong><ul>{quote.pending.map(s => <li key={s.id}>{s.title}</li>)}</ul></div>}
+            {quote.omitted.length > 0 && <details><summary>Не выбраны в смете · {quote.omitted.length}</summary><p>{quote.omitted.map(s => s.title).join(", ")}</p></details>}
           </div>
           {scenario ? <>
             <dl className="vl-cost-lines">

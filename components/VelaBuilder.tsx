@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { catalog, money, selectionFor, type Estimate } from "./vela-calculations";
+import VelaPackages from "./VelaPackages";
+import { quoteTitle, catalog, money, selectionFor, type Estimate } from "./vela-calculations";
 
 export type SavedQuote = { savedAt: string; selection: string[]; quote: Estimate };
 const STORAGE_KEY = "ikioma:vela:quotes:v1";
@@ -46,6 +47,22 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
     return () => { sectionObserver.disconnect(); summaryObserver.disconnect(); };
   }, []);
 
+  const lastSeen = useRef("");
+  const signature = [quote.version, ...selection.slice().sort()].join(",");
+  useEffect(() => {
+    if (!summaryVisible || lastSeen.current === signature) return;
+    lastSeen.current = signature;
+    track("quote_view", { selected: selection.length, pending: quote.pending.length });
+  }, [summaryVisible, signature, selection.length, quote.pending.length, track]);
+
+  function choose(ids: string[], id: string) {
+    if (!engaged.current) { track("calculator_start"); engaged.current = true; }
+    track("package_select", { variant: id });
+    setSelection([...new Set([...ids, ...quote.pending.map(row => row.id)])]);
+    setStatus("");
+    setShareLink("");
+  }
+
   function toggle(id: string) {
     if (!engaged.current) { track("calculator_start"); engaged.current = true; }
     const selected = selection.includes(id);
@@ -63,7 +80,7 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       setHistory(next);
       setStatus("Расчёт сохранён в этом браузере.");
-      track("calculator_complete", { selected: selection.length });
+      track("quote_save", { selected: selection.length });
     } catch { setStatus("Браузер не разрешил сохранить расчёт. Можно скачать его в PDF."); }
   }
 
@@ -73,6 +90,7 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
     url.searchParams.set("vela", selectionFor(selection).join(","));
     url.searchParams.set("cv", quote.version);
     setShareLink(url.href);
+    track("quote_share", { selected: selection.length });
     try { await navigator.clipboard.writeText(url.href); setStatus("Ссылка скопирована."); }
     catch { setStatus("Скопируйте ссылку из поля ниже."); }
   }
@@ -94,10 +112,11 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
     <div>
       <span id="calculator-home" className="vl-anchor" aria-hidden="true" />
       <div className="vl-calc-panel-heading">
-        <h3 id="vl-builder-title">Что нужно для строительства?</h3>
-        <p>Отметьте работы. Стоимость выбранных позиций появится в вашем расчёте.</p>
+        <h3 id="vl-builder-title">До какого этапа строим?</h3>
+        <p>Выберите вариант и отметьте нужные работы ниже. Сумма изменится сразу.</p>
       </div>
       {historic && <div className="vl-notice" role="status">Показан расчёт по ценам от {quote.validFrom.split("-").reverse().join(".")}. <button type="button" onClick={() => setSelection(selection)}>Пересчитать по текущим ценам</button></div>}
+      <VelaPackages quote={quote} choose={choose} />
       <div className="vl-builder-grid">
         <div className="vl-options">
           <div className="vl-option-base"><div><p>Входит в расчёт</p><strong>{catalog.base.title}</strong></div><b>от {money(historic ? quote.known[0].price : catalog.base.price)}</b></div>
@@ -114,11 +133,11 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
           </details>)}
         </div>
         <aside className="vl-quote" ref={summary} id="vela-quote" aria-labelledby="vl-quote-title">
-          <p id="vl-quote-title" className="vl-kicker">Ваш расчёт</p>
+          <p id="vl-quote-title" className="vl-kicker">Ваш расчёт</p><p className="vp-title">{quoteTitle(quote)}</p>
           <div aria-live="polite" aria-atomic="true"><span className="vl-quote-prefix">от</span><strong className="vl-quote-total">{money(quote.total)}</strong><p className="vl-quote-caption">Домокомплект и выбранные работы с ценой</p></div>
           <ul className="vl-quote-lines">{quote.known.map(row => <li key={row.id}><span>{row.title}</span><b>{money(row.price)}</b></li>)}</ul>
-          {quote.pending.length > 0 && <details open className="vl-quote-details"><summary>Уточним стоимость <span>{quote.pending.length}</span></summary><ul>{quote.pending.map(item => <li key={item.id}>{item.title}</li>)}</ul></details>}
-          {quote.omitted.length > 0 && <details className="vl-quote-details"><summary>Не включены в расчёт <span>{quote.omitted.length}</span></summary><ul>{quote.omitted.map(item => <li key={item.id}>{item.title}</li>)}</ul></details>}
+          {quote.pending.length > 0 && <details open className="vl-quote-details"><summary>За пределами суммы <span>{quote.pending.length}</span></summary><ul>{quote.pending.map(item => <li key={item.id}>{item.title}</li>)}</ul></details>}
+          {quote.omitted.length > 0 && <details className="vl-quote-details"><summary>Не выбраны <span>{quote.omitted.length}</span></summary><ul>{quote.omitted.map(item => <li key={item.id}>{item.title}</li>)}</ul></details>}
           <button type="button" className="vl-btn vl-btn-primary vl-full" onClick={() => { track("budget_configurator_lead"); onLead(); }}>Получить подробную смету</button>
           <button type="button" className="vl-quote-next" onClick={onFinance}>Посчитать ипотечный платёж</button>
           <div className="vl-quote-tools">
@@ -132,6 +151,6 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
         </aside>
       </div>
     </div>
-    {inView && !summaryVisible && <div className="vl-mobile-quote"><span><small>По выбранным позициям</small><b>от {money(quote.total)}</b></span><a className="vl-btn vl-btn-primary" href="#vela-quote">Открыть расчёт</a></div>}
+    {inView && !summaryVisible && <div className="vl-mobile-quote"><span><small>{quote.pending.length ? "Без цены · " + quote.pending.length : "По выбранным позициям"}</small><b>от {money(quote.total)}</b></span><a className="vl-btn vl-btn-primary" href="#vela-quote">Открыть расчёт</a></div>}
   </section>;
 }

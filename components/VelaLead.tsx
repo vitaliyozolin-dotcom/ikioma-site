@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ConsentCopy } from "./vela-legal";
 import { operator } from "./vela-legal-data";
-import { catalog, money, type Estimate, type MortgageResult } from "./vela-calculations";
+import { quoteTitle, catalog, money, type Estimate, type MortgageResult } from "./vela-calculations";
 import { CONSENT_VERSION } from "./vela-consent-version.mjs";
 import { attribution, deliverVelaLead, leadKinds, normalizePhone, type LeadKind } from "./vela-leads";
 
@@ -22,6 +22,23 @@ export default function VelaLead({ context = "", kind, close, selection, quote, 
   mortgage: MortgageResult | null;
   track: (name: string, options?: Record<string, string | number>) => void;
 }) {
+  const campaign = useRef<ReturnType<typeof attribution> | null>(null);
+  useEffect(() => {
+    const current = attribution(location.search, document.referrer, location.origin);
+    campaign.current = current;
+    // Keep only campaign data for the current tab when following an internal link.
+    try {
+      const key = "ikioma:campaign";
+      if (current.channel === "direct" && !Object.keys(current.utm).length && document.referrer.startsWith(location.origin + "/")) {
+        const saved = sessionStorage.getItem(key);
+        if (saved) campaign.current = attribution(saved, "", location.origin);
+      } else {
+        const tags = new URLSearchParams(current.utm);
+        if (!tags.has("utm_source") && current.channel !== "direct") tags.set("utm_source",current.channel);
+        sessionStorage.setItem(key, tags.toString());
+      }
+    } catch { /* Storage is optional. */ }
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef<AbortController | null>(null);
   const last = useRef<{ key: string; id: string } | null>(null);
@@ -40,6 +57,7 @@ export default function VelaLead({ context = "", kind, close, selection, quote, 
   function dismiss() {
     if (pending.current) return;
     close();
+    setForm(previous => ({ ...previous, includeMortgage: false, consent: false }));
     setShowPhone(false);
     if (status === "sent") { setStatus("idle"); setForm(emptyForm); setReceipt(""); }
     else { setStatus("idle"); setMessage(""); }
@@ -65,7 +83,7 @@ export default function VelaLead({ context = "", kind, close, selection, quote, 
       comment: [context, form.comment.trim()].filter(Boolean).join("\n"), company: form.company, land, selection: [...selection].sort(),
       catalogVersion: quote.version, mortgage: scenario, consent: { accepted: true, version: CONSENT_VERSION },
       page: window.location.pathname,
-      attribution: attribution(window.location.search, document.referrer, window.location.origin),
+      attribution: campaign.current ?? attribution(window.location.search, document.referrer, window.location.origin),
     };
     const key = JSON.stringify(body);
     const requestId = last.current?.key === key ? last.current.id : crypto.randomUUID();
@@ -83,9 +101,10 @@ export default function VelaLead({ context = "", kind, close, selection, quote, 
           source: body.attribution.channel === "direct" ? "ikioma.ru" : body.attribution.channel.slice(0, 40),
           message: [
             `ВЕЛА: ${leadKinds[kind]}. ${lands[land]}.`,
-            `Ориентир по выбранным позициям с ценой: от ${money(quote.total)}. Каталог ${quote.version}.`,
+            kind === "visit" ? "" : `Ориентир по выбранным позициям с ценой: от ${money(quote.total)}. Каталог ${quote.version}.`,
             `Согласие: ${CONSENT_VERSION}. Страница: ${body.page}.`,
-            body.selection.length ? `Работы: ${body.selection.join(", ").slice(0, 250)}.` : "Домокомплект.",
+            kind === "visit" ? "" : body.selection.length ? `Работы: ${body.selection.join(", ")}.` : "Домокомплект.",
+            kind === "visit" ? "" : quoteTitle(quote) + ". Без цены: " + quote.pending.length + ".",
             scenario ? `Ипотека: ${money(scenario.budget)}, взнос ${scenario.down}%, ${scenario.years} лет, ставка ${scenario.rate}%.` : "",
             Object.entries(body.attribution.utm).map(([field, value]) => `${field}=${value}`).join(" · ").slice(0, 160),
             body.comment,
@@ -116,8 +135,8 @@ export default function VelaLead({ context = "", kind, close, selection, quote, 
       <button type="button" className="vl-btn vl-btn-primary" onClick={dismiss}>Вернуться к проекту</button>
     </div> : <form onSubmit={send} className="vl-lead-form" aria-busy={status === "sending"}>
       <p>{kind === "visit" ? "Уточним, какой объект и в какой день можно посмотреть." : "Обсудим ваши пожелания и уточним данные, необходимые для расчёта."}</p>
-      <div className="vl-lead-quote"><span>Выбранные позиции с ценой</span><strong>от {money(quote.total)}</strong>
-        {quote.pending.length > 0 && <small>Индивидуально: {quote.pending.map(service => service.title).join(", ")}</small>}</div>
+      {kind !== "visit" && <div className="vl-lead-quote"><span>{quoteTitle(quote)}</span><strong>от {money(quote.total)}</strong>
+        {quote.pending.length > 0 && <small>Индивидуально: {quote.pending.map(service => service.title).join(", ")}</small>}</div>}
       <fieldset disabled={status === "sending"}>
         <div className="vl-form-fields">
           <label>Имя <small>по желанию</small><input type="text" name="name" autoComplete="name" maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>

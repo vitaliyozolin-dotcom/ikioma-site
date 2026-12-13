@@ -4,6 +4,8 @@
 
 import { useEffect, useState, type MouseEvent } from "react";
 import { ArchitectureGallery, ConstructionPhotos, FrameIcon, GalleryDialog, VelaMedia, type GalleryState, type OpenGallery } from "./VelaGallery";
+import { track } from "./vela-events";
+import { Technology } from "./BuildJournal";
 import VelaPlan from "./VelaPlan";
 import VelaBuilder, { type SavedQuote } from "./VelaBuilder";
 import VelaFinance from "./VelaFinance";
@@ -11,7 +13,7 @@ import VelaLead, { type Land } from "./VelaLead";
 import { LegalFooter } from "./vela-legal";
 import { operator } from "./vela-legal-data";
 import type { LeadKind } from "./vela-leads";
-import { catalog, estimate, money, selectionFor, type Estimate, type MortgageResult } from "./vela-calculations";
+import { catalog, estimate, money, pricedPackages, selectionFor, type Estimate, type MortgageResult } from "./vela-calculations";
 
 export type LandingScenario = "base" | "own-land" | "mortgage" | "land-home";
 const variants: Record<LandingScenario, { headline: string; link: string; label: string }> = {
@@ -20,7 +22,7 @@ const variants: Record<LandingScenario, { headline: string; link: string; label:
   mortgage: { headline: "Дом с расчётом ипотеки", link: "#mortgage", label: "Рассчитать ипотеку" },
   "land-home": { headline: "Участок и свой дом", link: "#finance", label: "Рассчитать строительство" },
 };
-const nav = [["architecture", "Галерея"], ["plan", "Планировка"], ["finance", "Стоимость"], ["mortgage", "Ипотека"], ["process", "Как строим"]] as const;
+const nav = [["architecture", "Галерея"], ["plan", "Планировка"], ["finance", "Стоимость"], ["mortgage", "Ипотека"], ["technology", "Технология"], ["construction", "Как строим"]] as const;
 const calculatorModes = [
   { id: "construction", anchor: "finance", panel: "construction-calculator", label: "Стоимость дома" },
   { id: "mortgage", anchor: "mortgage", panel: "mortgage", label: "Платёж по ипотеке" },
@@ -36,7 +38,7 @@ const stages = [
   ["Приёмка", "Проверяем выполненные работы и подписываем документы."],
 ] as const;
 const faq = [
-  ["Что такое домокомплект?", "Это комплект для сборки дома ВЕЛА. Точный список деталей, материалов и документации фиксируем в спецификации к договору."],
+  ["Что такое домокомплект?", "Основа комплекта — СИП-панели для дома ВЕЛА. Состав поставки, пиломатериалы, крепёж и документацию сверяем по спецификации. Доставку и работы считаем отдельно."],
   ["Что входит в стартовую цену?", "По стартовой цене рассчитывается домокомплект. Фундамент, монтаж, кровля, окна, фасад, доставка и другие работы можно добавить при расчёте."],
   ["Почему фундамент считают отдельно?", "Тип и объём основания зависят от грунта, рельефа участка и проекта. Стартовый ориентир доступен в калькуляторе."],
   ["Сколько стоит монтаж?", "Монтаж домокомплекта считается отдельно. Его стартовую цену можно добавить в калькуляторе, а точный состав сверить в смете."],
@@ -52,15 +54,6 @@ const faq = [
 
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <svg viewBox="0 0 24 24" className="vl-arrow" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">{diagonal ? <path d="M5 19 19 5M9 5h10v10" /> : <path d="M3 12h16m-6-6 6 6-6 6" />}</svg>;
-}
-
-declare global {
-  interface Window { ym?: (id: number, action: string, goal: string, params?: Record<string, unknown>) => void; __IKIOMA_YM_ID?: number }
-}
-
-function track(name: string, params?: Record<string, string | number>) {
-  window.dispatchEvent(new CustomEvent("ikioma:goal", { detail: { name, params } }));
-  if (window.__IKIOMA_YM_ID && typeof window.ym === "function") window.ym(window.__IKIOMA_YM_ID, "reachGoal", name, params);
 }
 
 export default function VelaLanding({ scenario = "base" }: { scenario?: LandingScenario }) {
@@ -146,6 +139,18 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
     setStored(value.quote);
   }
 
+  const journal = selection.length ? "/objects/?" + new URLSearchParams({vela:selection.join(","), cv:quote.version}) : "/objects/";
+  const [example, setExample] = useState("");
+  async function examplePdf() {
+    setExample("Готовим PDF…");
+    try {
+      const { downloadQuote } = await import("./vela-quote-pdf");
+      await downloadQuote(estimate(pricedPackages[2].ids));
+      track("quote_example_pdf", { variant: "facade" });
+      setExample("");
+    } catch { setExample("Не удалось скачать пример. Попробуйте ещё раз."); }
+  }
+
   const [leadContext, setLeadContext] = useState("");
 
   function openLead(kind: LeadKind, context = "") {
@@ -155,18 +160,18 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
     setLead(kind);
   }
 
-  return <div className="vl-page" data-release="vela-polish-20261127" onClick={event => {
+  return <div className="vl-page" data-release="vela-journal-20261214" onClick={event => {
     if (event.target instanceof Element && event.target.closest("a[href^='tel:'], a[href^='mailto:']")) track("contact_click");
   }}>
     <a href="#main" className="vl-skip">К содержанию</a>
     <header className="vl-header" id="top" onKeyDown={event => { if (event.key === "Escape" && menu) { setMenu(false); event.currentTarget.querySelector<HTMLButtonElement>(".vl-menu-button")?.focus(); } }}>
       <div className="vl-wrap vl-header-inner">
         <a className="vl-brand" href="#top" aria-label="ИКИОМА, в начало страницы"><img src="/brand/ikioma-symbol.svg" alt="" width="29" height="31" /><span>ИКИОМА</span></a>
-        <nav className="vl-nav" aria-label="Навигация по проекту">{nav.map(([id, label]) => <a href={"#" + id} key={id} onClick={navigateSection}>{label}</a>)}</nav>
+        <nav className="vl-nav" aria-label="Навигация по проекту">{nav.map(([id, label]) => <a href={"#" + id} key={id} onClick={navigateSection}>{label}</a>)}<a href={journal}>Объекты</a></nav>
         <button type="button" className="vl-header-cta" onClick={() => openLead("consultation")}>Обсудить проект <Arrow diagonal /></button>
         <button type="button" className="vl-menu-button" aria-expanded={menu} aria-controls="vl-mobile-nav" onClick={() => setMenu(open => !open)}>{menu ? "Закрыть" : "Меню"}</button>
       </div>
-      <nav className="vl-mobile-nav" id="vl-mobile-nav" aria-label="Навигация по проекту" hidden={!menu}>{[...nav, ["contacts", "Контакты"]].map(([id,label]) => <a href={"#" + id} key={id} onClick={navigateSection}>{label}<Arrow /></a>)}</nav>
+      <nav className="vl-mobile-nav" id="vl-mobile-nav" aria-label="Навигация по проекту" hidden={!menu}>{[...nav, ["contacts", "Контакты"]].map(([id,label]) => <a href={"#" + id} key={id} onClick={navigateSection}>{label}<Arrow /></a>)}<a href={journal}>Объекты<Arrow /></a></nav>
     </header>
     <main id="main" tabIndex={-1}>
       <section className="vl-hero" aria-labelledby="vela-title" data-section="hero">
@@ -176,8 +181,9 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
               <h1 id="vela-title">ВЕЛА</h1>
               <p className="vl-hero-headline">{scenario === "base" ? "Одноэтажный СИП-дом для семьи" : variant.headline}</p>
 
-              <div className="vl-hero-price"><strong><span className="vl-hero-price-prefix">от</span>{" "}{money(catalog.base.price)}</strong><small>Стоимость домокомплекта. Строительные работы — отдельно.</small></div><p className="vl-hero-intro">Три спальни, кухня-гостиная и терраса</p><p className="vl-hero-region">Строим в Санкт-Петербурге и Ленинградской области</p>
+              <div className="vl-hero-price"><strong><span className="vl-hero-price-prefix">от</span>{" "}{money(catalog.base.price)}</strong><small>Стоимость домокомплекта. Строительные работы — отдельно.</small></div><p className="vl-hero-intro">81,7 м² помещений · 3 спальни · терраса 22,2 м²</p><p className="vl-hero-region">Строим в Санкт-Петербурге и Ленинградской области</p>
               <div className="vl-actions"><a href={variant.link} className="vl-btn vl-btn-primary" onClick={navigateSection}>{variant.label}<Arrow /></a><a href="#plan" className="vl-btn vl-btn-outline" onClick={navigateSection}>Смотреть планировку</a></div>
+              <a className="vj-hero-link" href={journal+"#kelosi"} onClick={()=>track("journal_open",{from:"hero"})}>Посмотреть стройку в Келози <Arrow diagonal/></a>
             </div>
             <figure className="vl-cover">
               <a href="#architecture" aria-label="Смотреть галерею ВЕЛА">
@@ -199,7 +205,7 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
         <div className="vl-wrap vl-section">
           <div className="vl-calculator-intro">
             <h2 id="vl-calculator-title">Сколько стоит ВЕЛА</h2>
-            <p>Начните с выбора работ. Сумма автоматически подставится в расчёт ипотеки.</p>
+            <p>Выберите, что поручить нам. Можно сохранить смету, отправить её семье и рассчитать платёж.</p>
           </div>
           <div className="vl-calc-shell">
             <div className="vl-calc-tabs" role="group" aria-label="Тип расчёта">
@@ -222,11 +228,21 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
           </div>
         </div>
       </section>
-      <ConstructionPhotos items={catalog.photos} open={openGallery} action={<button type="button" className="vl-text-button" onClick={() => openLead("visit")}>Запросить просмотр объекта <Arrow diagonal /></button>} />
+      <ConstructionPhotos items={catalog.photos} open={openGallery} action={<div className="vj-actions">
+        <a className="vl-text-button" href={journal} onClick={()=>track("journal_open",{from:"construction"})}>Дневник стройки <Arrow/></a>
+        <button type="button" className="vl-text-button" onClick={() => openLead("visit","Интересует просмотр в Келози.")}>Запросить просмотр <Arrow diagonal /></button>
+        <a className="vl-text-button" href="#process" onClick={navigateSection}>Этапы и сроки ↓</a></div>} />
+      <Technology open={openGallery} ask={msg => openLead("consultation", msg)} />
       <section className="vl-wrap vl-section" id="process" tabIndex={-1} aria-labelledby="vl-process-title">
-        <div className="vl-section-heading"><div><p className="vl-kicker">От заявки до приёмки</p><h2 id="vl-process-title">Как проходит <em>строительство</em></h2></div><p>Состав работ, сроки и порядок оплаты согласуем для вашего участка и фиксируем в договоре.</p></div>
+        <div className="vl-section-heading"><div><p className="vl-kicker">От заявки до приёмки</p><h2 id="vl-process-title">Как проходит <em>строительство</em></h2></div><p>Ориентир для сборки коробки на готовом фундаменте — от трёх недель. От договора до ключей — ориентировочно 3–4 месяца. Точные сроки зависят от участка и состава работ.</p></div>
         <ol className="vl-timeline">{stages.map(([title,copy]) => <li key={title}><h3>{title}</h3><p>{copy}</p></li>)}</ol>
-        <div className="vl-trust"><div><h3>Гарантии и документы</h3><p>{catalog.warranty ?? "Условия гарантии, список работ и порядок приёмки указываются в договоре. Запросите их вместе с расчётом."}</p>{catalog.promotion && <p>{catalog.promotion}</p>}</div><div><h3>Регистрация дома</h3><p>До начала работ согласуем, какие документы подготовим и в чём сможем помочь с оформлением.</p></div></div>
+        <div className="vl-trust"><div><h3>Гарантии и документы</h3><p>{catalog.warranty ?? "Для домокомплекта и монтажных работ условия могут различаться. До подписания договора сверим срок, начало действия гарантии, исключения и порядок обращения по каждому виду работ."}</p>{catalog.promotion && <p>{catalog.promotion}</p>}</div><div><h3>Регистрация дома</h3><p>До начала работ согласуем, какие документы подготовим и в чём сможем помочь с оформлением.</p></div></div>
+        <div className="vj-actions">
+          <button type="button" className="vl-text-button" onClick={()=>openLead("consultation","Пришлите, пожалуйста, образец договора, спецификацию и условия гарантии по домокомплекту и работам.")}>Запросить образец договора и гарантии <Arrow/></button>
+          <button type="button" className="vl-text-button" onClick={examplePdf} disabled={example==="Готовим PDF…"}>Скачать пример сметы с окнами и фасадом · PDF ↓</button>
+          {example && <span role="status">{example}</span>}
+          <a className="vl-text-button" href="#finance" onClick={navigateSection}>Составить смету <Arrow/></a>
+        </div>
       </section>
       <section className="vl-faq-band" id="faq" aria-labelledby="vl-faq-title">
         <div className="vl-wrap vl-section vl-faq" id="questions">

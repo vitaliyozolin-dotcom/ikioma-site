@@ -1,0 +1,134 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- static site and local webp */
+import { useState, useEffect } from "react";
+import { catalog, estimate, selectionFor } from "./vela-calculations";
+import { GalleryDialog, VelaMedia, FrameIcon, type VelaView, type GalleryState, type OpenGallery } from "./VelaGallery";
+import { LegalFooter } from "./vela-legal";
+import VelaLead, { type Land } from "./VelaLead";
+import { track } from "./vela-events";
+
+function shot(id: string, label: string, caption: string): VelaView {
+  return { src: "/journal/" + id + ".webp", width: 707, height: 934, label, caption, alt: caption };
+}
+const stages = [
+  { date: "9 сентября", label: "Обвязка", title: "Опора для дома", text: "На сваях видна деревянная обвязка. По ней уже можно представить расположение дома на участке.",
+    photos: [shot("base","9 сентября 2026","Деревянная обвязка по линиям свай")] },
+  { date: "14 сентября", label: "Перекрытие", title: "Основание пола", text: "Над сваями собрали площадку для будущих комнат. На переднем плане остаётся открытой часть обвязки.",
+    photos: [shot("floor","14 сентября 2026","Край перекрытия и открытая обвязка")] },
+  { date: "16 сентября", label: "Стены", title: "Первые проёмы", text: "В наружных стенах уже видны оконные проёмы. Перед домом лежат панели, подготовленные к дальнейшей сборке.",
+    photos: [shot("walls","16 сентября 2026","Монтаж наружных стен из СИП-панелей")] },
+  { date: "22 сентября", label: "Перегородки", title: "Появляются комнаты", text: "Снаружи виден фронтон, внутри — деревянные стойки перегородок. С этого ракурса можно рассмотреть будущие проходы между комнатами.",
+    photos: [shot("gable","22 сентября 2026","Общий вид наружных стен до монтажа крыши"),shot("inside","22 сентября 2026","Каркас перегородок и дверные проёмы"),shot("panel","22 сентября 2026","Срез СИП-панели на переднем плане")] },
+];
+type Chapter = { date: string; label: string; title: string; text: string; photos: VelaView[] };
+type Project = { id: string; title: string; region: string; intro: string; cover: VelaView; chapters: Chapter[] };
+const kelosi: Chapter[] = [
+  { date: "Наружные работы", label: "Фасад", title: "Дом со стороны участка", text: "Видно, как меняется облик дома с появлением кровли, окон и графитовой облицовки.", photos: [catalog.photos[0], catalog.photos[2], catalog.photos[3]] },
+  { date: "Входная группа", label: "Терраса", title: "Под общей крышей", text: "Открытая терраса примыкает к дому. В кадре можно рассмотреть стойки, свес крыши и выход из дома.", photos: [catalog.photos[1]] },
+  { date: "Внутренние работы", label: "Интерьер", title: "Комнаты до отделки", text: "Так выглядят помещения до чистовой отделки. Через окна и проёмы уже видно, как дневной свет попадает в дом.", photos: [catalog.photos[5],catalog.photos[4]] },
+];
+const projects: Project[] = [
+  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "Одноэтажный дом с крытой террасой. В отчёте за 9 сентября 2026 года видна обвязка, а 22 сентября уже стоят стены и каркас перегородок.", cover: catalog.photos[0], chapters: [...stages,...kelosi] },
+];
+
+function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGallery; onVisit: () => void }) {
+  const [chapter, setChapter] = useState(() => Math.max(0, project.chapters.findIndex(s => s.photos.includes(project.cover))));
+  const [index, setIndex] = useState(0);
+  const step = project.chapters[chapter];
+  const photos = project.chapters.flatMap(x => x.photos);
+  const selected = step.photos[index];
+  const position = photos.indexOf(selected);
+  function select(i: number, j = 0) {
+    setChapter(i); setIndex(j);
+    track("project_stage", { project: project.id, stage: i+1, photo: j+1 });
+  }
+  function next(delta: number) {
+    const target = photos[(position + photos.length + delta) % photos.length];
+    const i = project.chapters.findIndex(s => s.photos.includes(target));
+    select(i, project.chapters[i].photos.indexOf(target));
+  }
+  return <article className="vj-story" id={project.id}>
+    <div className="vj-copy">
+      <p className="vl-kicker">{project.region}</p>
+      <h2>{project.title}</h2><p>{project.intro}</p>
+      <div className="vj-stages" role="group" aria-label={"Этапы · " + project.title}>
+        {project.chapters.map((s,i) => <button key={s.date} type="button" aria-pressed={i===chapter} onClick={() => select(i)}><span>{s.date}</span>{s.label}</button>)}
+      </div>
+      <div aria-live="polite" className="vj-text"><h3>{step.title}</h3><p>{step.text}</p></div>
+      <button type="button" onClick={onVisit} className="vl-btn vl-btn-primary">Договориться о просмотре <FrameIcon/></button>
+    </div>
+    <div className="vj-viewer">
+      <button className="vl-image-trigger vj-frame" type="button" aria-label={"Увеличить фото · " + selected.caption} onClick={e => open(photos, position, e.currentTarget)}>
+        <VelaMedia view={selected} sizes="(max-width: 760px) 100vw, 580px" priority={project===projects[0]} />
+        <span className="vl-enlarge"><FrameIcon expand/></span>
+      </button>
+      <div className="vj-legend"><small aria-live="polite">{position+1} / {photos.length} · {step.date}</small>
+        <button type="button" aria-label="Назад по стройке" onClick={() => next(-1)}>←</button>
+        <button type="button" aria-label="Дальше по стройке" onClick={() => next(1)}>→</button>
+      </div>
+      <div className="vj-strip">{photos.map((item, k) =>
+        <button key={item.src} type="button" aria-pressed={k===position} aria-label={item.caption} onClick={() => next(k-position)}><VelaMedia view={item} sizes="96px"/></button>)}</div>
+    </div>
+  </article>;
+}
+
+export default function BuildJournal() {
+  const [gallery, setGallery] = useState<GalleryState>(null);
+  const [back, setBack] = useState("/");
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const ids = selectionFor(params.get("vela")?.split(","));
+    if (!ids.length) return;
+    const frame = requestAnimationFrame(() => setBack("/?" + new URLSearchParams({vela:ids.join(","),cv:params.get("cv") || catalog.version})));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const [visit, setVisit] = useState("");
+  const [land,setLand] = useState<Land>("undecided");
+  return <div className="vl-page vj">
+    <header className="vl-header"><div className="vl-wrap vj-header">
+      <a href={back} className="vl-brand"><img src="/brand/ikioma-symbol.svg" alt="" width="29" height="31"/>ИКИОМА</a>
+      <a href={back+"#finance"} className="vj-link">Рассчитать ВЕЛА <FrameIcon/></a>
+    </div></header>
+    <main className="vl-wrap">
+      <div className="vj-top"><div><p className="vl-kicker">Дневник строительства</p><h1>Наши объекты</h1></div>
+        {projects.length > 1 && <nav aria-label="Разделы дневника">{projects.map(p => <a key={p.id} href={"#"+p.id}>{p.title} ↓</a>)}</nav>}</div>
+      {projects.map(p => <ProjectStory key={p.id} project={p} open={(items, index, trigger) => {
+        setGallery({items,index,trigger}); track("project_photo",{project:p.id,index});
+      }} onVisit={() => {setVisit(p.title);track("lead_open",{kind:"visit",project:p.id});}}/>)}
+    </main>
+    <section className="vl-contact-band"><div className="vl-wrap vl-contact-inner"><h2>Планируете <em>свой дом?</em></h2>
+      <div><a className="vl-btn vl-btn-primary" href={back+"#finance"}>Выбрать комплектацию <FrameIcon/></a><a href={back+"#plan"}>Планировка ВЕЛА →</a></div>
+    </div></section>
+    <footer className="vl-footer"><div className="vl-wrap"><LegalFooter/></div></footer>
+    <GalleryDialog gallery={gallery} setGallery={setGallery}/>
+    <VelaLead kind={visit ? "visit" : null} context={visit ? "Хочу договориться о просмотре дома в " + visit + "." : ""} close={() => setVisit("")} selection={[]} quote={estimate([])} land={land} setLand={setLand} mortgage={null} track={track}/>
+  </div>;
+}
+
+const technology = [
+  ["СИП-панель", "Между двумя плитами обшивки находится слой утеплителя. На торце панели видны все три слоя. Марку и толщину материалов указывают в спецификации дома.", "Толщина панелей и состав обшивки", stages[3].photos[2]],
+  ["Пол и основание", "Перекрытие опирается на обвязку. На площадке в кадре использованы сваи. Для вашего дома основание подбирают с учётом грунта и рельефа.", "Тип основания и узел опирания перекрытия", stages[1].photos[0]],
+  ["Стены и перегородки", "Наружные панели формируют контур дома. На фото внутри виден каркас перегородок. До отделки удобно сверить расположение дверей с планом и согласовать выводы для розеток.", "Размеры проёмов и расположение перегородок", stages[3].photos[1]],
+  ["Крыша и терраса", "Здесь крыша закрывает и вход, и террасу. В расчёте ВЕЛА покрытие кровли, водосток и отделка террасы идут разными строками.", "Покрытие, примыкания и отвод воды", catalog.photos[1]],
+  ["Тепло и вентиляция", "На комфорт зимой влияют стыки панелей, окна и воздухообмен. Для постоянного проживания заранее обсуждаем отопление, приток воздуха в комнаты и вытяжку из кухни и санузла.", "Схема вентиляции и мощность отопления", catalog.photos[5]],
+] as const;
+export function Technology({open, ask}: {open: OpenGallery; ask: (message:string)=>void}) {
+  const [active,setActive] = useState(0);
+  const [title, body, check, photo] = technology[active];
+  return <section className="vj-tech" id="technology" tabIndex={-1}>
+    <div className="vl-wrap vl-section">
+      <p className="vl-kicker">Технология · фотографии со стройки</p>
+      <h2>Как устроен дом</h2>
+      <div className="vj-tech-grid">
+        <figure><button type="button" className="vl-image-trigger" aria-label={"Рассмотреть · " + photo.caption} onClick={e=>open(technology.map(x=>x[3]),active,e.currentTarget)}>
+          <VelaMedia view={photo} sizes="(max-width: 760px) 100vw, 600px"/><span className="vl-enlarge"><FrameIcon expand/></span>
+        </button><figcaption>{photo.caption}</figcaption></figure>
+        <div>{technology.map(([label],i)=><div className="vj-part" key={label}>
+          <button type="button" aria-expanded={i===active} onClick={()=>{setActive(i);track("technology_view",{part:i+1});}}>{label}<span>{i===active?"−":"+"}</span></button>
+          {active===i && <div><p>{body}</p><small>Что проверить в проекте</small><strong>{check}</strong></div>}
+        </div>)}
+        <button className="vl-text-button" type="button" onClick={()=>ask("Вопрос по технологии. " + title + " — " + check.toLowerCase() + ".")}>Задать вопрос по технологии <FrameIcon/></button></div>
+      </div>
+    </div>
+  </section>;
+}

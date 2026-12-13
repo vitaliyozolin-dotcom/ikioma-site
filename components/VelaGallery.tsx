@@ -149,10 +149,10 @@ export function GalleryDialog({ gallery, setGallery }: {
 
 export function ConstructionPhotos({ items, open, action }: { items: VelaView[]; open: OpenGallery; action: ReactNode }) {
   if (!items.length) return null;
-  return <section className="vl-section vl-wrap vl-project-proof" id="construction" aria-labelledby="vl-construction-title">
+  return <section className="vl-section vl-wrap vl-project-proof" tabIndex={-1} id="construction" aria-labelledby="vl-construction-title">
     <div className="vl-section-heading">
       <div><p className="vl-kicker">Объект ИКИОМА</p><h2 id="vl-construction-title">Стройка <em>в Келози</em></h2></div>
-      <div><p>Фотографии объекта ИКИОМА на разных этапах. Фасад, терраса и работы внутри дома.</p>{action}</div>
+      <div><p>Фотографии объекта ИКИОМА на разных этапах. В дневнике можно проследить, как строили дом от обвязки свай до облицовки фасада и внутренних работ.</p>{action}</div>
     </div>
     <div className="vl-photos">{items.map((item, index) => <figure key={item.src}>
       <button type="button" className="vl-image-trigger" aria-label={"Увеличить: " + item.caption} onClick={event => open(items, index, event.currentTarget)}>
