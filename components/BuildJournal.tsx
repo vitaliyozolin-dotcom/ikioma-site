@@ -1,10 +1,12 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- static site and local webp */
 import { useState, useEffect, useRef } from "react";
-import { catalog, estimate, selectionFor } from "./vela-calculations";
+import { money, catalog, estimate, selectionFor } from "./vela-calculations";
 import { GalleryDialog, VelaMedia, FrameIcon, type VelaView, type GalleryState, type OpenGallery } from "./VelaGallery";
 import { LegalFooter } from "./vela-legal";
 import VelaLead, { type Land } from "./VelaLead";
+import { total } from "./kelosi-price";
+import KelosiCase from "./KelosiCase";
 import { track } from "./vela-events";
 
 function shot(id: string, label: string, caption: string, height = 934, width = 707): VelaView {
@@ -69,7 +71,7 @@ const kelosi: Chapter[] = [
     photos: [catalog.photos[5],catalog.photos[4]].map(photo => ({...photo, label: "Келози · без даты"})) },
 ];
 const projects: Project[] = [
-  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "Как менялся дом с сентября по декабрь 2026 года — от обвязки свай до отделки комнат и установки дверей.", cover: winter, chapters: [...stages,...kelosi] },
+  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "Как менялся дом с сентября по декабрь 2026 года — от обвязки свай до отделки комнат и установки дверей.", cover: stages[0].photos[0], chapters: [...stages,...kelosi] },
 ];
 
 export const constructionHighlights = [catalog.photos[1], november, hall, winter, bath, doors];
@@ -93,8 +95,10 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
     const i = project.chapters.findIndex(c => c.photos.some(p => photoKey(p) === key));
     if (i < 0) return;
     const frame = requestAnimationFrame(() => {
+      const node = viewer.current;
       setChapter(i);
       setIndex(project.chapters[i].photos.findIndex(p => photoKey(p) === key));
+      requestAnimationFrame(() => { if(node?.isConnected) node.scrollIntoView({behavior:"instant",block:"start"}); });
     });
     return () => cancelAnimationFrame(frame);
   }, [project]);
@@ -106,7 +110,7 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
   function select(i: number, j = 0) {
     const url = new URL(location.href);
     url.searchParams.set("photo", photoKey(project.chapters[i].photos[j]));
-    url.hash = project.id;
+    url.hash = project.id+"-diary";
     history.replaceState(history.state, "", url);
     setChapter(i); setIndex(j);
     track("project_stage", { project: project.id, stage: i+1, photo: j+1 });
@@ -123,10 +127,10 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
     const i = project.chapters.findIndex(s => s.photos.includes(target));
     select(i, project.chapters[i].photos.indexOf(target));
   }
-  return <article className="vj-story" id={project.id}>
+  return <article className="vj-story" id={project.id+"-diary"}>
     <div className="vj-copy">
-      <p className="vl-kicker">{project.region}</p>
-      <h2>{project.title}</h2><p>{project.intro}</p>
+      <p className="vl-kicker">{project.title} · {project.region}</p>
+      <h2>Дневник стройки</h2><p>{project.intro}</p>
       <div className="vj-stages" role="group" aria-label={"Этапы · " + project.title}>
         {project.chapters.map((s,i) => <button key={s.date} className={s.undated ? "vj-overview" : undefined} type="button" aria-pressed={i===chapter} onClick={() => showStage(i)}><span>{s.date}</span>{s.label}</button>)}
       </div>
@@ -166,15 +170,21 @@ export default function BuildJournal() {
     return () => cancelAnimationFrame(frame);
   }, []);
   const [visit, setVisit] = useState("");
+  const [request, setRequest] = useState(false);
   const [land,setLand] = useState<Land>("undecided");
+  function requestVisit() {
+    setVisit("Келози");
+    track("lead_open",{kind:"visit",project:"kelosi"});
+  }
   return <div className="vl-page vj">
     <header className="vl-header"><div className="vl-wrap vj-header">
       <a href={back} className="vl-brand"><img src="/brand/ikioma-symbol.svg" alt="" width="29" height="31"/>ИКИОМА</a>
       <a href={back+"#finance"} className="vj-link">Рассчитать ВЕЛА <FrameIcon/></a>
     </div></header>
     <main className="vl-wrap">
-      <div className="vj-top"><div><p className="vl-kicker">Дневник строительства</p><h1>Наши объекты</h1></div>
+      <div className="vj-top"><div><h1>Наши объекты</h1></div>
         {projects.length > 1 && <nav aria-label="Разделы дневника">{projects.map(p => <a key={p.id} href={"#"+p.id}>{p.title} ↓</a>)}</nav>}</div>
+      <KelosiCase visit={requestVisit} request={()=>{setRequest(true);track("lead_open",{kind:"estimate",project:"kelosi"});}}/>
       {projects.map(p => <ProjectStory key={p.id} project={p} open={(items, index, trigger, options) => {
         setGallery({items,index,trigger,...options}); track("project_photo",{project:p.id,index});
       }} onVisit={() => {setVisit(p.title);track("lead_open",{kind:"visit",project:p.id});}}/>)}
@@ -184,7 +194,7 @@ export default function BuildJournal() {
     </div></section>
     <footer className="vl-footer"><div className="vl-wrap"><LegalFooter/></div></footer>
     <GalleryDialog gallery={gallery} setGallery={setGallery}/>
-    <VelaLead kind={visit ? "visit" : null} context={visit ? "Хочу договориться о просмотре дома в " + visit + "." : ""} close={() => setVisit("")} selection={[]} quote={estimate([])} land={land} setLand={setLand} mortgage={null} track={track}/>
+    <VelaLead projectName="Келози" kind={request ? "estimate" : visit ? "visit" : null} context={request ? "Хочу рассчитать дом по примеру Келози под ключ на своём участке. Ориентир без земли — " + money(total) + "." : visit ? "Хочу договориться о просмотре дома в " + visit + "." : ""} close={() => {setVisit("");setRequest(false);}} selection={[]} quote={estimate([])} land={land} setLand={setLand} mortgage={null} track={track}/>
   </div>;
 }
 

@@ -5,6 +5,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { ArchitectureGallery, ConstructionPhotos, FrameIcon, GalleryDialog, VelaMedia, type GalleryState, type OpenGallery } from "./VelaGallery";
 import { track } from "./vela-events";
+import { total as kelosiTotal } from "./kelosi-price";
 import { Technology, constructionHighlights } from "./BuildJournal";
 import VelaPlan from "./VelaPlan";
 import VelaBuilder, { type SavedQuote } from "./VelaBuilder";
@@ -183,7 +184,7 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
 
               <div className="vl-hero-price"><strong><span className="vl-hero-price-prefix">от</span>{" "}{money(catalog.base.price)}</strong><small>Стоимость домокомплекта. Строительные работы — отдельно.</small></div><p className="vl-hero-intro">81,7 м² помещений · 3 спальни · терраса 22,2 м²</p><p className="vl-hero-region">Строим в Санкт-Петербурге и Ленинградской области</p>
               <div className="vl-actions"><a href={variant.link} className="vl-btn vl-btn-primary" onClick={navigateSection}>{variant.label}<Arrow /></a><a href="#plan" className="vl-btn vl-btn-outline" onClick={navigateSection}>Смотреть планировку</a></div>
-              <a className="vj-hero-link" href={journal+"#kelosi"} onClick={()=>track("journal_open",{from:"hero"})}>Посмотреть стройку в Келози <Arrow diagonal/></a>
+              <a className="vj-hero-link" href={journal+"#kelosi"} onClick={()=>track("journal_open",{from:"hero"})}>Дом в Келози под ключ · {money(kelosiTotal)} <Arrow diagonal/></a>
             </div>
             <figure className="vl-cover">
               <a href="#architecture" aria-label="Смотреть галерею ВЕЛА">
@@ -228,10 +229,13 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
           </div>
         </div>
       </section>
-      <ConstructionPhotos items={constructionHighlights} open={openGallery} action={<div className="vj-actions">
-        <a className="vl-text-button" href={journal} onClick={()=>track("journal_open",{from:"construction"})}>Дневник стройки <Arrow/></a>
+      <ConstructionPhotos items={constructionHighlights} open={openGallery} action={<>
+        <a className="kc-price" href={journal+"#kelosi-estimate"}><strong>{money(kelosiTotal)}</strong><small>Келози под ключ · с террасой, без земли</small></a>
+        <div className="vj-actions">
+        <a className="vl-text-button" href={journal+"#kelosi"} onClick={()=>track("journal_open",{from:"construction"})}>Дом и смета <Arrow/></a>
+        <a className="vl-text-button" href={journal+"#compare"}>Сравнить фото <Arrow/></a>
         <button type="button" className="vl-text-button" onClick={() => openLead("visit","Интересует просмотр в Келози.")}>Запросить просмотр <Arrow diagonal /></button>
-        <a className="vl-text-button" href="#process" onClick={navigateSection}>Этапы и сроки ↓</a></div>} />
+        <a className="vl-text-button" href="#process" onClick={navigateSection}>Этапы и сроки ↓</a></div></>} />
       <Technology open={openGallery} ask={msg => openLead("consultation", msg)} />
       <section className="vl-wrap vl-section" id="process" tabIndex={-1} aria-labelledby="vl-process-title">
         <div className="vl-section-heading"><div><p className="vl-kicker">От заявки до приёмки</p><h2 id="vl-process-title">Как проходит <em>строительство</em></h2></div><p>Ориентир для сборки коробки на готовом фундаменте — от трёх недель. От договора до ключей — ориентировочно 3–4 месяца. Точные сроки зависят от участка и состава работ.</p></div>
@@ -259,6 +263,6 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
     </main>
     <footer className="vl-footer"><div className="vl-wrap"><LegalFooter /><div className="vl-footer-tail"><a href="#top" className="vl-brand"><img src="/brand/ikioma-symbol.svg" alt="" width="23" height="24" /><span>ИКИОМА</span></a><span>Санкт-Петербург и Ленинградская область</span><a href="/contacts/">Контакты</a><a href="/calculation-terms/">Условия расчёта</a></div></div></footer>
     <GalleryDialog gallery={gallery} setGallery={setGallery} />
-    <VelaLead context={leadContext} kind={lead} close={() => setLead(null)} selection={selection} quote={quote} land={land} setLand={setLand} mortgage={mortgageScenario} track={track} />
+    <VelaLead projectName={lead==="visit"?"Келози":"ВЕЛА"} context={leadContext} kind={lead} close={() => setLead(null)} selection={selection} quote={quote} land={land} setLand={setLand} mortgage={mortgageScenario} track={track} />
   </div>;
 }

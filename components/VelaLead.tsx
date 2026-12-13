@@ -11,7 +11,8 @@ export type Land = "own" | "search" | "undecided";
 const lands = { own: "Есть участок", search: "Участок подбираю", undecided: "Пока не определился" };
 const emptyForm = { name: "", phone: "", email: "", comment: "", consent: false, company: "", includeMortgage: false };
 
-export default function VelaLead({ context = "", kind, close, selection, quote, land, setLand, mortgage, track }: {
+export default function VelaLead({ projectName = "ВЕЛА", context = "", kind, close, selection, quote, land, setLand, mortgage, track }: {
+  projectName?: string;
   context?: string;
   kind: LeadKind | null;
   close: () => void;
@@ -100,11 +101,11 @@ export default function VelaLead({ context = "", kind, close, selection, quote, 
           name: body.name || "Посетитель сайта", phone, email: body.email, company: body.company,
           source: body.attribution.channel === "direct" ? "ikioma.ru" : body.attribution.channel.slice(0, 40),
           message: [
-            `ВЕЛА: ${leadKinds[kind]}. ${lands[land]}.`,
-            kind === "visit" ? "" : `Ориентир по выбранным позициям с ценой: от ${money(quote.total)}. Каталог ${quote.version}.`,
+            `${projectName}: ${leadKinds[kind]}. ${lands[land]}.`,
+            kind === "visit" || projectName==="Келози" ? "" : `Ориентир по выбранным позициям с ценой: от ${money(quote.total)}. Каталог ${quote.version}.`,
             `Согласие: ${CONSENT_VERSION}. Страница: ${body.page}.`,
-            kind === "visit" ? "" : body.selection.length ? `Работы: ${body.selection.join(", ")}.` : "Домокомплект.",
-            kind === "visit" ? "" : quoteTitle(quote) + ". Без цены: " + quote.pending.length + ".",
+            kind === "visit" || projectName==="Келози" ? "" : body.selection.length ? `Работы: ${body.selection.join(", ")}.` : "Домокомплект.",
+            kind === "visit" || projectName==="Келози" ? "" : quoteTitle(quote) + ". Без цены: " + quote.pending.length + ".",
             scenario ? `Ипотека: ${money(scenario.budget)}, взнос ${scenario.down}%, ${scenario.years} лет, ставка ${scenario.rate}%.` : "",
             Object.entries(body.attribution.utm).map(([field, value]) => `${field}=${value}`).join(" · ").slice(0, 160),
             body.comment,
@@ -135,7 +136,7 @@ export default function VelaLead({ context = "", kind, close, selection, quote, 
       <button type="button" className="vl-btn vl-btn-primary" onClick={dismiss}>Вернуться к проекту</button>
     </div> : <form onSubmit={send} className="vl-lead-form" aria-busy={status === "sending"}>
       <p>{kind === "visit" ? "Уточним, какой объект и в какой день можно посмотреть." : "Обсудим ваши пожелания и уточним данные, необходимые для расчёта."}</p>
-      {kind !== "visit" && <div className="vl-lead-quote"><span>{quoteTitle(quote)}</span><strong>от {money(quote.total)}</strong>
+      {kind !== "visit" && projectName!=="Келози" && <div className="vl-lead-quote"><span>{quoteTitle(quote)}</span><strong>от {money(quote.total)}</strong>
         {quote.pending.length > 0 && <small>Индивидуально: {quote.pending.map(service => service.title).join(", ")}</small>}</div>}
       <fieldset disabled={status === "sending"}>
         <div className="vl-form-fields">

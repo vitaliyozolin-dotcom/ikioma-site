@@ -1,3 +1,4 @@
+import { exportKelosi } from "./kelosi-pdf.mjs";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -11,6 +12,7 @@ await mkdir(outputDir, { recursive: true });
 await cp(path.join(projectRoot, "dist", "client"), outputDir, { recursive: true });
 
 await generateIcons(outputDir);
+await exportKelosi(outputDir);
 
 const { default: app } = await import("../dist/server/index.js");
 const executionContext = {

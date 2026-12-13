@@ -120,14 +120,17 @@ test("commercial options, documentation and construction diary survive export", 
   assert.ok(plain.includes("Скачать пример сметы"));
   for (const day of [9,14,16,22,26,30]) assert.ok(page.includes(day + " сентября"));
   for (const day of [2,25,26]) assert.ok(page.includes(day + " октября"));
-  const photos = [...page.matchAll(/<img [^>]*?src="(\/(?:journal|vela\/kelosi-)[^"]+\.webp)"/g)].map(m=>m[1]);
+  const diary = page.match(/<article class="vj-story"[\s\S]*?<\/article>/)?.[0] ?? "";
+  const photos = [...diary.matchAll(/<img [^>]*?src="(\/(?:journal|vela\/kelosi-)[^"]+\.webp)"/g)].map(m=>m[1]);
   assert.ok(page.includes("8 ноября") && page.includes("4 декабря") && page.includes("8 декабря"));
   assert.ok(plain.includes('/journal/november.webp'));
   const ordered = ["water","winter","steps","lighting","room-base","bath","room-floor","hall-doors"];
   const start = photos.indexOf("/journal/water.webp",1);
   assert.deepEqual(photos.slice(start,start+ordered.length), ordered.map(key=>"/journal/"+key+".webp"));
   assert.ok(photos.length >= 28);
-  assert.equal(photos[0], "/journal/winter.webp");
+  assert.equal(photos[0], "/journal/base.webp");
+  for (const id of ["kelosi-estimate","compare","kelosi-diary"]) assert.ok(page.includes('id="'+id+'"'));
+  assert.ok(page.includes('type="range"') && page.includes('/journal/winter.webp'));
   for (const day of [9,10,12]) assert.ok(page.includes(day + " декабря"));
   assert.ok(!photos.some(src=>src.includes("bedroom-progress")||src.includes("living-progress")));
   for (const photo of new Set(photos)) await access(new URL("." + photo,root));
@@ -139,4 +142,12 @@ test("commercial options, documentation and construction diary survive export", 
   const code = (await Promise.all(assets.filter(n=>n.endsWith(".js")).map(n=>load("assets/"+n)))).join("");
   for (const event of ["quote_view", "quote_save", "package_select", "mortgage_input_change", "project_stage", "technology_view", "reachGoal"]) assert.ok(code.includes(event));
   assert.ok(!code.includes("__IKIOMA_YM_ID"));
+});
+
+test("Kelosi customer scope and total are distinct from the VELA catalog", async () => {
+  const page = compact(await load("objects/index.html"));
+  for (const part of ["8 040 000 ₽","6 432 000 ₽","1 608 000 ₽","67 000 ₽/м²","Скважина","септик","Душевая","Имитация вагонки","ламинат","/journal/kelosi.pdf"]) assert.ok(page.includes(part),part);
+  assert.ok(plain.includes("8 040 000 ₽") && plain.includes("/objects/#kelosi-estimate"));
+  assert.doesNotMatch(page,/себестоимость|накладные расходы|вклад сторон/i);
+  await access(new URL("journal/kelosi.pdf",root));
 });
