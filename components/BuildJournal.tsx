@@ -7,8 +7,8 @@ import { LegalFooter } from "./vela-legal";
 import VelaLead, { type Land } from "./VelaLead";
 import { track } from "./vela-events";
 
-function shot(id: string, label: string, caption: string, height = 934): VelaView {
-  return { src: "/journal/" + id + ".webp", width: 707, height, label, caption, alt: caption };
+function shot(id: string, label: string, caption: string, height = 934, width = 707): VelaView {
+  return { src: "/journal/" + id + ".webp", width, height, label, caption, alt: caption };
 }
 const stages = [
   { date: "9 сентября", label: "Обвязка", title: "Опора для дома", text: "На сваях видна деревянная обвязка. По ней уже можно представить расположение дома на участке.",
@@ -20,11 +20,14 @@ const stages = [
   { date: "22 сентября", label: "Перегородки", title: "Появляются комнаты", text: "Снаружи виден фронтон, внутри — деревянные стойки перегородок. С этого ракурса можно рассмотреть будущие проходы между комнатами.",
     photos: [shot("gable","22 сентября 2026","Общий вид наружных стен до монтажа крыши"),shot("inside","22 сентября 2026","Каркас перегородок и дверные проёмы"),shot("panel","22 сентября 2026","Срез СИП-панели на переднем плане")] },
 ];
-type Chapter = { date: string; label: string; title: string; text: string; photos: VelaView[] };
+type Chapter = { undated?: boolean; date: string; label: string; title: string; text: string; photos: VelaView[] };
 type Project = { id: string; title: string; region: string; intro: string; cover: VelaView; chapters: Chapter[] };
 const november = shot("november", "8 ноября 2026", "Дом с террасой и графитовым фасадом в Келози", 526);
 const hall = shot("hall", "8 ноября 2026", "Из холла видны две комнаты и окна на участок");
 const living = shot("living", "8 ноября 2026", "Вид из кухни-гостиной на крытую террасу", 526);
+const winter = shot("winter", "9 декабря 2026", "Зимний фасад с крытой террасой и лестницей", 1536, 1152);
+const bath = shot("bath", "9 декабря 2026", "Плитка на полу и стенах душевой зоны", 1536, 1152);
+const doors = shot("hall-doors", "12 декабря 2026", "Холл после укладки пола и установки межкомнатных дверей");
 const kelosi: Chapter[] = [
   { date: "26 сентября", label: "Лаги террасы", title: "Выход на террасу",
     text: "Перед широкими проёмами уложены лаги. Пока настила нет, хорошо видно, на что будут опираться доски террасы.",
@@ -50,15 +53,26 @@ const kelosi: Chapter[] = [
   { date: "8 декабря", label: "Вода", title: "Ввод воды в дом",
     text: "На фотографии видны бак, фильтр и манометр. Вокруг узла нужно оставить место для обслуживания и замены фильтра.",
     photos: [shot("water","8 декабря 2026","Оборудование водоснабжения внутри дома",526)] },
-  { date: "Обзор", label: "Комнаты", title: "До чистовой отделки",
+  { date: "9 декабря", label: "Фасад и отделка", title: "С террасы в дом",
+    text: "На террасу ведут широкие ступени. Внутри — светлые деревянные стены и тёплая подсветка вдоль потолка. В душевой зоне плитка с рисунком дерева переходит с пола на стены.",
+    photos: [winter, shot("steps","9 декабря 2026","Ступени и вход на террасу",1536,1152),
+      shot("lighting","9 декабря 2026","Деревянная обшивка и подсветка по периметру потолка",1536,1152),
+      shot("room-base","9 декабря 2026","Комната со скатным потолком до укладки напольного покрытия",1536,1152), bath] },
+  { date: "10 декабря", label: "Пол в комнате", title: "Светлый пол",
+    text: "В комнате со скатным потолком уложили светлое напольное покрытие. Ряды идут от окна к двери.",
+    photos: [shot("room-floor","10 декабря 2026","Светлый пол и тёмный потолок в комнате с окном на участок")] },
+  { date: "12 декабря", label: "Двери в холле", title: "Вид из холла",
+    text: "В ноябре здесь были открытые проёмы. Теперь стены обшиты деревом, на полу светлое покрытие, в проёмах появились белые двери. На этом снимке проёмы ещё без наличников.",
+    photos: [doors] },
+  { undated: true, date: "Без даты", label: "Комнаты до отделки", title: "До чистовой отделки",
     text: "Из кухни-гостиной можно выйти на крытую террасу. На втором снимке — одна из спален с окном на участок.",
-    photos: [catalog.photos[5],catalog.photos[4]] },
+    photos: [catalog.photos[5],catalog.photos[4]].map(photo => ({...photo, label: "Келози · без даты"})) },
 ];
 const projects: Project[] = [
-  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "9 сентября на участке видна обвязка свай, 2 октября — дом с крытой террасой. Декабрьские кадры показывают, как устроен ввод воды.", cover: november, chapters: [...stages,...kelosi] },
+  { id: "kelosi", title: "Келози", region: "Ленинградская область", intro: "Как менялся дом с сентября по декабрь 2026 года — от обвязки свай до отделки комнат и установки дверей.", cover: winter, chapters: [...stages,...kelosi] },
 ];
 
-export const constructionHighlights = [november, catalog.photos[0], catalog.photos[3], living, hall, catalog.photos[4]];
+export const constructionHighlights = [catalog.photos[1], november, hall, winter, bath, doors];
 
 function photoKey(item: VelaView) {
   return item.src.split("/").pop()!.replace(/\.webp$/, "");
@@ -68,7 +82,8 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
   const [chapter, setChapter] = useState(() => Math.max(0, project.chapters.findIndex(s => s.photos.includes(project.cover))));
   const [index, setIndex] = useState(0);
   const step = project.chapters[chapter];
-  const photos = project.chapters.flatMap(x => x.photos);
+  const photos = project.chapters.filter(x => x.undated === step.undated).flatMap(x => x.photos);
+  const viewer = useRef<HTMLDivElement>(null);
   const selected = step.photos[index];
   const position = photos.indexOf(selected);
   const strip = useRef<HTMLDivElement>(null);
@@ -87,7 +102,7 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
     const bar = strip.current;
     const active = bar?.children[position] as HTMLElement | undefined;
     if (bar && active) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
-  }, [position]);
+  }, [position, step.undated]);
   function select(i: number, j = 0) {
     const url = new URL(location.href);
     url.searchParams.set("photo", photoKey(project.chapters[i].photos[j]));
@@ -96,8 +111,15 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
     setChapter(i); setIndex(j);
     track("project_stage", { project: project.id, stage: i+1, photo: j+1 });
   }
-  function next(delta: number) {
-    const target = photos[(position + photos.length + delta) % photos.length];
+  function showStage(i: number) {
+    select(i);
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      requestAnimationFrame(() => viewer.current?.scrollIntoView({block:"start"}));
+    }
+  }
+  function showPhoto(k: number) {
+    const target = photos[k];
+    if (!target || target === selected) return;
     const i = project.chapters.findIndex(s => s.photos.includes(target));
     select(i, project.chapters[i].photos.indexOf(target));
   }
@@ -106,23 +128,29 @@ function ProjectStory({project, open, onVisit}: { project: Project; open: OpenGa
       <p className="vl-kicker">{project.region}</p>
       <h2>{project.title}</h2><p>{project.intro}</p>
       <div className="vj-stages" role="group" aria-label={"Этапы · " + project.title}>
-        {project.chapters.map((s,i) => <button key={s.date} className={s.date === "Обзор" ? "vj-overview" : undefined} type="button" aria-pressed={i===chapter} onClick={() => select(i)}><span>{s.date}</span>{s.label}</button>)}
+        {project.chapters.map((s,i) => <button key={s.date} className={s.undated ? "vj-overview" : undefined} type="button" aria-pressed={i===chapter} onClick={() => showStage(i)}><span>{s.date}</span>{s.label}</button>)}
       </div>
       <div aria-live="polite" className="vj-text"><h3>{step.title}</h3><p>{step.text}</p></div>
       <button type="button" onClick={onVisit} className="vl-btn vl-btn-primary">Договориться о просмотре <FrameIcon/></button>
     </div>
-    <div className="vj-viewer">
-      <button className="vl-image-trigger vj-frame" data-wide={(selected.width ?? 0) > (selected.height ?? 0)} type="button" aria-label={"Увеличить фото · " + selected.caption} onClick={e => open(photos, position, e.currentTarget)}>
+    <div ref={viewer} className="vj-viewer">
+      <button className="vl-image-trigger vj-frame" data-wide={(selected.width ?? 0) > (selected.height ?? 0)} type="button" aria-label={"Увеличить фото · " + selected.caption} onClick={e => open(photos, position, e.currentTarget, {bounded:true, onCloseAt:showPhoto})}>
         <VelaMedia view={selected} sizes="(max-width: 760px) 100vw, 580px" priority={project===projects[0]} />
         <span className="vl-enlarge"><FrameIcon expand/></span>
       </button>
       <div className="vj-legend"><small aria-live="polite">{position+1} / {photos.length} · {selected.label ?? step.label}</small>
-        <button type="button" aria-label="Назад по стройке" onClick={() => next(-1)}>←</button>
-        <button type="button" aria-label="Дальше по стройке" onClick={() => next(1)}>→</button>
+        <button type="button" aria-label="Назад по стройке" disabled={position===0} onClick={() => showPhoto(position-1)}>←</button>
+        <button type="button" aria-label="Дальше по стройке" disabled={position===photos.length-1} onClick={() => showPhoto(position+1)}>→</button>
       </div>
       <p className="vj-caption" aria-live="polite">{selected.caption}</p>
+      <div className="vj-jumps">
+        {(position > 0 || step.undated) && <button type="button" onClick={()=>showStage(0)}>С начала стройки</button>}
+        {(selected === hall || selected === doors) && <button type="button" onClick={()=>showPhoto(photos.indexOf(selected === hall ? doors : hall))}>
+          {selected === hall ? "Холл 12 декабря →" : "← Холл 8 ноября"}
+        </button>}
+      </div>
       <div ref={strip} className="vj-strip">{photos.map((item, k) =>
-        <button key={item.src} type="button" aria-pressed={k===position} aria-label={item.caption} onClick={() => next(k-position)}><VelaMedia view={item} sizes="96px"/></button>)}</div>
+        <button key={item.src} type="button" aria-pressed={k===position} aria-label={item.caption} onClick={() => showPhoto(k)}><VelaMedia view={item} sizes="96px"/></button>)}</div>
     </div>
   </article>;
 }
@@ -147,8 +175,8 @@ export default function BuildJournal() {
     <main className="vl-wrap">
       <div className="vj-top"><div><p className="vl-kicker">Дневник строительства</p><h1>Наши объекты</h1></div>
         {projects.length > 1 && <nav aria-label="Разделы дневника">{projects.map(p => <a key={p.id} href={"#"+p.id}>{p.title} ↓</a>)}</nav>}</div>
-      {projects.map(p => <ProjectStory key={p.id} project={p} open={(items, index, trigger) => {
-        setGallery({items,index,trigger}); track("project_photo",{project:p.id,index});
+      {projects.map(p => <ProjectStory key={p.id} project={p} open={(items, index, trigger, options) => {
+        setGallery({items,index,trigger,...options}); track("project_photo",{project:p.id,index});
       }} onVisit={() => {setVisit(p.title);track("lead_open",{kind:"visit",project:p.id});}}/>)}
     </main>
     <section className="vl-contact-band"><div className="vl-wrap vl-contact-inner"><h2>Планируете <em>свой дом?</em></h2>

@@ -65,7 +65,17 @@
 .vj-legend button:hover { background:#d8e0d5 }
 .vj-caption { margin:0 0 12px;color:var(--vl-muted);font-size:14px;line-height:1.35 }
 .vj-strip { position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(60px,16%,94px);gap:9px;padding:5px 4px 10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#8c9a8d transparent }
-.vj-viewer { min-width:0 }
+.vj-viewer { min-width:0;scroll-margin-top:74px }
+.vj-frame img[src="/journal/winter.webp"] { height:auto;aspect-ratio:1.04;object-position:center 36% }
+.vl-page img:is([src="/journal/winter.webp"],[src="/journal/steps.webp"]) { filter:brightness(1.055) contrast(.96) }
+.vl-page img:is([src="/journal/room-floor.webp"],[src="/journal/hall-doors.webp"]) { filter:brightness(1.1) contrast(.97) saturate(.94) }
+.vl-photos figcaption strong { display:block;margin-bottom:3px;color:#354439 }
+.vl-photos img[src="/journal/bath.webp"] { object-position:50% 68% }
+.vl-photos img[src="/journal/winter.webp"] { object-position:50% 34% }
+.vj-legend button:disabled,.vl-gallery-controls button:disabled { cursor:default;opacity:.38;background:none }
+.vj-jumps { display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap }
+.vj-jumps button { font:inherit;font-weight:700;font-size:13px;border:0;background:none;color:#973d1b;padding:0 0 10px;min-height:36px }
+.vj-jumps button:hover { text-decoration:underline;text-underline-offset:4px }
 .vl-page img[src="/journal/living.webp"],.vl-page img[src="/journal/hall.webp"] { filter:brightness(1.09) contrast(.96) saturate(.92) }
 .vj-frame img[src="/journal/roof.webp"] { object-position:50% 35% }
 .vj-strip button { border:0;background:none;padding:0;opacity:.76 }

@@ -114,7 +114,7 @@ export default function VelaLanding({ scenario = "base" }: { scenario?: LandingS
   const cover = catalog.views.find(item => item.src === catalog.heroImage) ?? {
     src: catalog.heroImage, alt: catalog.heroAlt, caption: catalog.heroCaption, width: 940, height: 555,
   };
-  const openGallery: OpenGallery = (items, index, trigger) => { track("gallery_open", { index }); setGallery({ items, index, trigger }); };
+  const openGallery: OpenGallery = (items, index, trigger, options) => { track("gallery_open", { index }); setGallery({ items, index, trigger, ...options }); };
   const quote = stored ?? estimate(selection);
 
   useEffect(() => {

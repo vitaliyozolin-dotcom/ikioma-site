@@ -29,7 +29,8 @@ export function FrameIcon({ expand = false }: { expand?: boolean }) {
   </svg>;
 }
 
-export type OpenGallery = (items: VelaView[], initial: number, trigger: HTMLButtonElement) => void;
+type GalleryOptions = { bounded?: boolean; onCloseAt?: (index: number) => void };
+export type OpenGallery = (items: VelaView[], initial: number, trigger: HTMLButtonElement, options?: GalleryOptions) => void;
 
 export function ArchitectureGallery({ items, open }: { items: VelaView[]; open: OpenGallery }) {
   const [active, setActive] = useState(0);
@@ -87,7 +88,7 @@ export function ArchitectureGallery({ items, open }: { items: VelaView[]; open: 
   </section>;
 }
 
-export type GalleryState = { items: VelaView[]; index: number; trigger: HTMLButtonElement } | null;
+export type GalleryState = GalleryOptions & { items: VelaView[]; index: number; trigger: HTMLButtonElement } | null;
 
 export function GalleryDialog({ gallery, setGallery }: {
   gallery: GalleryState;
@@ -108,6 +109,7 @@ export function GalleryDialog({ gallery, setGallery }: {
   function dismiss() {
     const node = ref.current;
     node?.close();
+    gallery?.onCloseAt?.(gallery.index);
     setGallery(null);
     requestAnimationFrame(() => {
       if (!node?.open) trigger?.focus({ preventScroll: true });
@@ -115,7 +117,13 @@ export function GalleryDialog({ gallery, setGallery }: {
   }
 
   function step(direction: number) {
-    setGallery(current => current && { ...current, index: (current.index + direction + current.items.length) % current.items.length });
+    setGallery(current => {
+      if (!current) return null;
+      const next = current.index + direction;
+      const count = current.items.length;
+      if (current.bounded && (next < 0 || next >= count)) return current;
+      return { ...current, index: (next + count) % count };
+    });
   }
 
   const item = gallery?.items[gallery.index];
@@ -139,9 +147,9 @@ export function GalleryDialog({ gallery, setGallery }: {
         <figcaption aria-live="polite">{item.caption}</figcaption>
       </figure>
       {gallery.items.length > 1 && <div className="vl-gallery-controls">
-        <button type="button" className="vl-text-button" onClick={() => step(-1)}>Предыдущее фото</button>
+        <button type="button" className="vl-text-button" disabled={gallery.bounded && gallery.index===0} onClick={() => step(-1)}>Предыдущее фото</button>
         <span aria-hidden="true">{gallery.index + 1} / {gallery.items.length}</span>
-        <button type="button" className="vl-text-button" onClick={() => step(1)}>Следующее фото</button>
+        <button type="button" className="vl-text-button" disabled={gallery.bounded && gallery.index===gallery.items.length-1} onClick={() => step(1)}>Следующее фото</button>
       </div>}
     </>}
   </dialog>;
@@ -152,13 +160,13 @@ export function ConstructionPhotos({ items, open, action }: { items: VelaView[];
   return <section className="vl-section vl-wrap vl-project-proof" tabIndex={-1} id="construction" aria-labelledby="vl-construction-title">
     <div className="vl-section-heading">
       <div><p className="vl-kicker">Объект ИКИОМА</p><h2 id="vl-construction-title">Стройка <em>в Келози</em></h2></div>
-      <div><p>Фотографии объекта ИКИОМА на разных этапах. В дневнике собрали снимки с сентября по декабрь 2026 года — от обвязки свай до остекления террасы и монтажа водоснабжения.</p>{action}</div>
+      <div><p>Фотографии объекта ИКИОМА на разных этапах. Сравните террасу в октябре и декабре, а холл — до и после установки дверей.</p>{action}</div>
     </div>
     <div className="vl-photos">{items.map((item, index) => <figure key={item.src}>
-      <button type="button" className="vl-image-trigger" aria-label={"Увеличить: " + item.caption} onClick={event => open(items, index, event.currentTarget)}>
+      <button type="button" className="vl-image-trigger" aria-label={"Увеличить: " + item.caption} onClick={event => open(items, index, event.currentTarget, {bounded:true})}>
         <VelaMedia view={item} sizes="(max-width: 700px) 48vw, 32vw" /><span className="vl-enlarge" aria-hidden="true"><FrameIcon expand /></span>
       </button>
-      <figcaption>{item.caption}</figcaption>
+      <figcaption><strong>{item.label?.replace(/ 2026$/, "")}</strong>{item.caption}</figcaption>
     </figure>)}</div>
   </section>;
 }

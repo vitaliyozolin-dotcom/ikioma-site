@@ -123,7 +123,13 @@ test("commercial options, documentation and construction diary survive export", 
   const photos = [...page.matchAll(/<img [^>]*?src="(\/(?:journal|vela\/kelosi-)[^"]+\.webp)"/g)].map(m=>m[1]);
   assert.ok(page.includes("8 ноября") && page.includes("4 декабря") && page.includes("8 декабря"));
   assert.ok(plain.includes('/journal/november.webp'));
-  assert.ok(photos.length >= 23);
+  const ordered = ["water","winter","steps","lighting","room-base","bath","room-floor","hall-doors"];
+  const start = photos.indexOf("/journal/water.webp",1);
+  assert.deepEqual(photos.slice(start,start+ordered.length), ordered.map(key=>"/journal/"+key+".webp"));
+  assert.ok(photos.length >= 28);
+  assert.equal(photos[0], "/journal/winter.webp");
+  for (const day of [9,10,12]) assert.ok(page.includes(day + " декабря"));
+  assert.ok(!photos.some(src=>src.includes("bedroom-progress")||src.includes("living-progress")));
   for (const photo of new Set(photos)) await access(new URL("." + photo,root));
   assert.equal(photos.length - 1, new Set(photos).size, "only the selected image should repeat in the filmstrip");
   for(const name of ["base","floor","walls","gable","panel","inside","terrace-base","roof","timber","windows","glazing","november","living","hall","utilities","water"]) await access(new URL("journal/"+name+".webp",root));
