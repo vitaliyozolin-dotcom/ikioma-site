@@ -1,0 +1,12 @@
+.vl-page .sip-detail figure {margin:0;position:relative}
+.vl-page .sip-detail figure img {display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:12px}
+.vl-page .sip-detail figcaption {font-size:13px;line-height:1.45;margin:10px 0 0;color:#d5ded2}
+.vl-page .sip-detail .sip-switch {display:inline-flex;justify-self:start;background:#ffffff0b;border:1px solid #ffffff30;padding:4px;border-radius:28px;gap:0;flex-wrap:nowrap}
+.vl-page .sip-detail .sip-switch button {border:none;border-radius:23px;min-height:44px;cursor:pointer;transition:background .16s}
+.sip-detail .sip-switch button[aria-pressed=false]:hover {background:#ffffff14}
+@media(max-width:760px){
+ .vl-page .sip-detail>div:first-child {display:contents}
+ .sip-detail .sip-switch {grid-row:1}
+ .sip-detail figure {grid-row:2}
+ .vl-page .sip-detail .sip-switch + div h3,.vl-page .sip-detail .sip-note {margin-top:0}
+}
