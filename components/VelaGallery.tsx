@@ -156,6 +156,7 @@ export function GalleryDialog({ gallery, setGallery }: {
 }
 
 export function ConstructionPhotos({ items, open, action }: { items: VelaView[]; open: OpenGallery; action: ReactNode }) {
+  const previews: Record<string,string> = {"/journal/winter.webp":"/showcase/winter.webp","/vela/kelosi-terrace.webp":"/showcase/terrace.webp"};
   if (!items.length) return null;
   return <section className="vl-section vl-wrap vl-project-proof" tabIndex={-1} id="construction" aria-labelledby="vl-construction-title">
     <div className="vl-section-heading">
@@ -164,9 +165,9 @@ export function ConstructionPhotos({ items, open, action }: { items: VelaView[];
     </div>
     <div className="vl-photos">{items.map((item, index) => <figure key={item.src}>
       <button type="button" className="vl-image-trigger" aria-label={"Увеличить: " + item.caption} onClick={event => open(items, index, event.currentTarget, {bounded:true})}>
-        <VelaMedia view={item} sizes="(max-width: 700px) 48vw, 32vw" /><span className="vl-enlarge" aria-hidden="true"><FrameIcon expand /></span>
+        <VelaMedia view={previews[item.src] ? {...item,src:previews[item.src],small:undefined} : item} sizes="(max-width: 700px) 48vw, 32vw" /><span className="vl-enlarge" aria-hidden="true"><FrameIcon expand /></span>
       </button>
-      <figcaption><strong>{item.label?.replace(/ 2026$/, "")}</strong>{item.caption}</figcaption>
+      <figcaption><strong>{item.label?.replace(/ 2026$/, "")}</strong>{item.caption}{previews[item.src] && <span className="sip-original">Ретушь · нажмите для просмотра оригинала</span>}</figcaption>
     </figure>)}</div>
   </section>;
 }

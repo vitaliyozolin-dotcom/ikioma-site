@@ -63,7 +63,7 @@ export default function KelosiCase({visit,request}:{visit:()=>void;request:()=>v
         <div className="kc-actions"><button type="button" className="vl-btn vl-btn-primary" onClick={visit}>Записаться на просмотр</button><a onClick={jump} className="vl-btn vl-btn-outline" href="#kelosi-estimate">Смета дома</a></div>
         <div className="kc-nav"><a className="kc-price-jump" onClick={jump} href="#kelosi-estimate">Смета ↓</a><a onClick={jump} href="#compare">Сравнить фото ↓</a><a onClick={jump} href="#kelosi-diary">Дневник стройки ↓</a></div>
       </div>
-      <figure><img src="/journal/winter.webp" width="1152" height="1536" fetchPriority="high" alt="Дом в Келози с крытой террасой зимой"/><figcaption>9 декабря 2026 · Вид со стороны входа</figcaption></figure>
+      <figure><img src="/showcase/winter.webp" width="1086" height="1448" fetchPriority="high" alt="Дом в Келози с крытой террасой зимой"/><figcaption>9 декабря 2026 · Фасад · Ретушь · <a style={{textDecoration:"underline"}} href="/journal/winter.webp">Оригинал</a></figcaption></figure>
     </section>
     <Comparison/>
     <KelosiEstimate request={request}/>
