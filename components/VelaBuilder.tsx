@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import VelaPackages from "./VelaPackages";
-import { quoteTitle, catalog, money, selectionFor, type Estimate } from "./vela-calculations";
+import { quoteTitle, catalog, money, packages, selectionFor, type Estimate } from "./vela-calculations";
 
 export type SavedQuote = { savedAt: string; selection: string[]; quote: Estimate };
 const STORAGE_KEY = "ikioma:vela:quotes:v1";
@@ -58,7 +58,8 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
   function choose(ids: string[], id: string) {
     if (!engaged.current) { track("calculator_start"); engaged.current = true; }
     track("package_select", { variant: id });
-    setSelection([...new Set([...ids, ...quote.pending.map(row => row.id)])]);
+    const packageIds = new Set(packages.flatMap(item => item.ids));
+    setSelection([...new Set([...ids, ...selection.filter(id => !packageIds.has(id))])]);
     setStatus("");
     setShareLink("");
   }
@@ -113,7 +114,7 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
       <span id="calculator-home" className="vl-anchor" aria-hidden="true" />
       <div className="vl-calc-panel-heading">
         <h3 id="vl-builder-title">До какого этапа строим?</h3>
-        <p>Выберите вариант и отметьте нужные работы ниже. Сумма изменится сразу.</p>
+        <p>Выберите вариант и отметьте нужные работы ниже. Сумма изменится сразу. Цены рассчитаны для стандартного объёма ВЕЛА; особенности участка и дополнительные работы согласуем отдельно.</p>
       </div>
       {historic && <div className="vl-notice" role="status">Показан расчёт по ценам от {quote.validFrom.split("-").reverse().join(".")}. <button type="button" onClick={() => setSelection(selection)}>Пересчитать по текущим ценам</button></div>}
       <VelaPackages quote={quote} choose={choose} />
@@ -124,21 +125,21 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
           {catalog.groups.map((group, index) => <details className="vl-option-group" open={index < 2} key={group.id}>
             <summary><div><strong>{group.title}</strong><span>{group.description}</span></div><span className="vl-group-count">{group.services.filter(item => selection.includes(item.id)).length || ""}</span></summary>
             <div className="vl-service-list">{group.services.map(service => {
-              const displayed = historic ? [...quote.known, ...quote.pending].find(row => row.id === service.id) ?? service : service;
+              const displayed = historic ? [...quote.known, ...quote.pending, ...quote.omitted].find(row => row.id === service.id) ?? service : service;
               return <div className="vl-service" key={service.id}>
               <label><input type="checkbox" checked={selection.includes(service.id)} onChange={() => toggle(service.id)} /><span>{service.title}</span></label>
               <span className="vl-service-price">{displayed.price === null ? "Индивидуальный расчёт" : "от " + money(displayed.price)}</span>
-              <details><summary>Как рассчитывается</summary><p>{service.description}</p></details>
+              <p className="vl-service-description">{displayed.description}</p>
             </div>; })}</div>
           </details>)}
         </div>
         <aside className="vl-quote" ref={summary} id="vela-quote" aria-labelledby="vl-quote-title">
           <p id="vl-quote-title" className="vl-kicker">Ваш расчёт</p><p className="vp-title">{quoteTitle(quote)}</p>
-          <div aria-live="polite" aria-atomic="true"><span className="vl-quote-prefix">от</span><strong className="vl-quote-total">{money(quote.total)}</strong><p className="vl-quote-caption">Домокомплект и выбранные работы с ценой</p></div>
-          <ul className="vl-quote-lines">{quote.known.map(row => <li key={row.id}><span>{row.title}</span><b>{money(row.price)}</b></li>)}</ul>
+          <div aria-live="polite" aria-atomic="true"><span className="vl-quote-prefix">от</span><strong className="vl-quote-total">{money(quote.total)}</strong><p className="vl-quote-caption">Предварительная стоимость выбранных работ и материалов</p></div>
+          <ul className="vl-quote-lines">{quote.known.map(row => <li key={row.id}><span>{row.title}<small>{row.description}</small></span><b>{money(row.price)}</b></li>)}</ul>
           {quote.pending.length > 0 && <details open className="vl-quote-details"><summary>За пределами суммы <span>{quote.pending.length}</span></summary><ul>{quote.pending.map(item => <li key={item.id}>{item.title}</li>)}</ul></details>}
           {quote.omitted.length > 0 && <details className="vl-quote-details"><summary>Не выбраны <span>{quote.omitted.length}</span></summary><ul>{quote.omitted.map(item => <li key={item.id}>{item.title}</li>)}</ul></details>}
-          <button type="button" className="vl-btn vl-btn-primary vl-full" onClick={() => { track("budget_configurator_lead"); onLead(); }}>Получить подробную смету</button>
+          <button type="button" className="vl-btn vl-btn-primary vl-full" onClick={() => { track("budget_configurator_lead"); onLead(); }}>Получить подробную смету</button><p className="vl-quote-caption">Нестандартные пожелания укажите в комментарии к заявке.</p>
           <button type="button" className="vl-quote-next" onClick={onFinance}>Посчитать ипотечный платёж</button>
           <div className="vl-quote-tools">
             <button type="button" onClick={save}>Сохранить</button><button type="button" disabled={printing} onClick={pdf}>{printing ? "Готовим PDF" : "Скачать PDF"}</button><button type="button" onClick={share}>Поделиться</button>
@@ -151,6 +152,6 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
         </aside>
       </div>
     </div>
-    {inView && !summaryVisible && <div className="vl-mobile-quote"><span><small>{quote.pending.length ? "Без цены · " + quote.pending.length : "По выбранным позициям"}</small><b>от {money(quote.total)}</b></span><a className="vl-btn vl-btn-primary" href="#vela-quote">Открыть расчёт</a></div>}
+    {inView && !summaryVisible && <div className="vl-mobile-quote"><span><small>{quote.pending.length ? "Без цены · " + quote.pending.length : "Все выбранные позиции учтены"}</small><b>от {money(quote.total)}</b></span><a className="vl-btn vl-btn-primary" href="#vela-quote">Открыть расчёт</a></div>}
   </section>;
 }
