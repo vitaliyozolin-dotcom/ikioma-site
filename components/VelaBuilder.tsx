@@ -120,7 +120,7 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
       <VelaPackages quote={quote} choose={choose} />
       <div className="vl-builder-grid">
         <div className="vl-options">
-          <div className="vl-option-base"><div><p>Входит в расчёт</p><strong>{catalog.base.title}</strong></div><b>от {money(historic ? quote.known[0].price : catalog.base.price)}</b></div>
+          <div className="vl-option-base"><div><p>Входит в расчёт</p><strong>{catalog.base.title}</strong></div><b>{money(historic ? quote.known[0].price : catalog.base.price)}</b></div>
           <details className="vl-kit-details"><summary>Что входит в домокомплект</summary><p>{catalog.base.description}</p><dl>{catalog.specification.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.description}</dd></div>)}</dl></details>
           {catalog.groups.map((group, index) => <details className="vl-option-group" open={index < 2} key={group.id}>
             <summary><div><strong>{group.title}</strong><span>{group.description}</span></div><span className="vl-group-count">{group.services.filter(item => selection.includes(item.id)).length || ""}</span></summary>
@@ -128,7 +128,7 @@ export default function VelaBuilder({ selection, setSelection, quote, restore, o
               const displayed = historic ? [...quote.known, ...quote.pending, ...quote.omitted].find(row => row.id === service.id) ?? service : service;
               return <div className="vl-service" key={service.id}>
               <label><input type="checkbox" checked={selection.includes(service.id)} onChange={() => toggle(service.id)} /><span>{service.title}</span></label>
-              <span className="vl-service-price">{displayed.price === null ? "Индивидуальный расчёт" : "от " + money(displayed.price)}</span>
+              <span className="vl-service-price">{displayed.price === null ? "Индивидуальный расчёт" : money(displayed.price)}</span>
               <p className="vl-service-description">{displayed.description}</p>
             </div>; })}</div>
           </details>)}
