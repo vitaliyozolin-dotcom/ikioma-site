@@ -41,7 +41,7 @@ export async function downloadQuote(quote: Estimate) {
   lines("Цены от " + quote.validFrom.split("-").reverse().join(".") + " · Версия " + quote.version, 10, muted);
   y -= 18;
   lines(quoteTitle(quote), 15);
-  quote.known.forEach(item => lines(item.title + " — от " + money(item.price)));
+  quote.known.forEach(item => { lines(item.title + " — " + money(item.price)); lines(item.description, 9, muted); y -= 4; });
   y -= 10;
   lines("Итого по выбранным ценам · от " + money(quote.total), 18, accent);
   if (quote.pending.length) {
