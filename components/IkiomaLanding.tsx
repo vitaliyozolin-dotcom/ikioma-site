@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
-const leadEndpoint = "https://stroios-188-225-38-55.sslip.io/api/public/leads";
+const leadEndpoint = "https://os.ikioma.ru/api/public/leads";
 
 const houseOptions = [
   {

@@ -7,7 +7,7 @@ export function normalizePhone(value: string): string | null {
   return /^[1-9]\d{9,14}$/.test(digits) ? `+${digits}` : null;
 }
 
-export const LEAD_ENDPOINT = "https://stroios-188-225-38-55.sslip.io/api/public/leads";
+export const LEAD_ENDPOINT = "https://os.ikioma.ru/api/public/leads";
 
 export type LeadKind = "estimate" | "mortgage" | "consultation" | "visit";
 export const leadKinds: Record<LeadKind, string> = {

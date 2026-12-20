@@ -94,7 +94,7 @@ test("structured data and calculator are drawn from the same current catalog", (
 test("marketing and the v2 receipt are wired to the existing lead receiver", async () => {
   const js = (await Promise.all(assets.filter(name => name.endsWith(".js")).map(name => load("assets/" + name)))).join("\n");
   for (const name of ["ikioma:goal", "lead_success", "service_select", "quote_pdf", "mortgage_calculator_open", "contact_click", "catalog_changed"]) assert.ok(js.includes(name), name);
-  assert.match(js, /https:\/\/stroios-188-225-38-55\.sslip\.io\/api\/public\/leads/);
+  assert.match(js, /https:\/\/os\.ikioma\.ru\/api\/public\/leads/);
 });
 
 test("loads Yandex Metrika 114376193 near the start of every exported page", async () => {
