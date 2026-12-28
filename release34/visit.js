@@ -27,7 +27,9 @@ function emit(k,l='',n=0,pos={}){
  d.events.push({k,p:pg(),l:safe(l),h:project(),v:n,t:d.duration,...pos})
  dirty=true;clearTimeout(timer);timer=setTimeout(send,700)
 }
-function metrics(){if(window.ym)return;
+let counting=false,initTimer
+function stopMetrics(){clearTimeout(initTimer);try{window.ym?.(114376193,'destruct')}catch{};counting=false;d=null;put(session,null,sessionStorage)}
+function metrics(){if(counting)return;counting=true;
 (function(m,e,t,r,i,k,a){
 m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
 m[i].l=1*new Date();
@@ -38,6 +40,7 @@ ym(114376193,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",
 }
 function start(){
  if(d||get(key)!=='yes')return
+ if(typeof page!=='string'){clearTimeout(initTimer);initTimer=setTimeout(start,100);return}
  try{metrics()}catch{}
  let now=Date.now(),old
  try{old=JSON.parse(get(session,sessionStorage))}catch{}
@@ -68,7 +71,7 @@ document.addEventListener('visibilitychange',()=>{count();if(document.hidden&&d)
 addEventListener('pagehide',()=>{if(d){dirty=true;send()}})
 addEventListener('hashchange',()=>{if(d){window.ym?.(114376193,'hit',location.pathname+(location.hash.startsWith('#estimate=')?'#estimate':location.hash));setTimeout(view,80)}})
 setInterval(()=>{if(d&&!document.hidden&&Date.now()-lastSent>=14000)send()},5000)
-addEventListener('storage',e=>{if(e.key===key&&e.newValue!=='yes'){d=null;put(session,null,sessionStorage)}})
+addEventListener('storage',e=>{if(e.key===key||e.key===null){if(get(key)!=='yes')stopMetrics();else start()}})
 window.addEventListener('click',e=>{
  if(!d||e.target.closest('#visitConsent'))return
  let a=e.target.closest('button,a,summary,[role=button],label')
@@ -92,7 +95,7 @@ function consent(){
  el.hidden=false
  el.onclick=e=>{let b=e.target.closest('[data-allow]');if(!b)return
  el.hidden=true;let yes=b.dataset.allow==='yes';put(key,yes?'yes':'no')
- if(yes)start();else{try{window.ym?.(114376193,'destruct')}catch{};d=null;put(anon,null);put(session,null,sessionStorage)}
+ if(yes)start();else{stopMetrics();put(anon,null)}
  }
 }
 document.body.insertAdjacentHTML('beforeend','<section hidden id="visitConsent" aria-label="Аналитика"><div>Разрешить аналитику сайта?</div><p>Чтобы улучшать расчёт, мы учитываем источник перехода, клики и время на сайте. Без содержимого форм. Решение можно изменить внизу страницы.</p><button data-allow="yes">Разрешить</button><button data-allow="no">Без аналитики</button></section>')
