@@ -1,5 +1,5 @@
 import { exportKelosi } from "./kelosi-pdf.mjs";
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, rm, writeFile, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { generateIcons } from "./generate-icons.mjs";
@@ -61,3 +61,12 @@ await writeFile(
 );
 
 console.log("Timeweb package created at " + outputDir);
+
+// Retain all original landing pages, documents, project media and direct links.
+const original = await readFile(path.join(outputDir, "index.html"), "utf8");
+const nextHome = await readFile(path.join(projectRoot, "release34/index.html"), "utf8");
+if (!nextHome.includes("https://os.ikioma.ru/api/public/leads") || !nextHome.includes("window.IKI_LIVE=true")) throw Error("Incomplete website release");
+await writeFile(path.join(outputDir, "vela-original.html"), original);
+await cp(path.join(projectRoot, "release34"), outputDir, { recursive:true, force:false });
+await writeFile(path.join(outputDir,"index.html"),nextHome);
+
