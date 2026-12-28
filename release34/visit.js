@@ -79,6 +79,7 @@ window.addEventListener('click',e=>{
  let x=Math.round(100*e.clientX/innerWidth),y=Math.round(100*(scrollY+e.clientY)/document.documentElement.scrollHeight)
  emit('click',label||'Элемент',0,{x,y})
  if(href.startsWith('tel:'))emit('tel')
+ try{if(href.startsWith('tel:')||href.startsWith('mailto:'))window.ym?.(114376193,'reachGoal','contact_click')}catch{}
  if(/t\.me|wa\.me|max\.ru/.test(href))emit('chat')
  if(/PDF/i.test(label+href))emit('pdf',label)
  if(a.matches('.pick3')&&pg()==='budget')emit('package',label)
@@ -91,7 +92,7 @@ function consent(){
  el.hidden=false
  el.onclick=e=>{let b=e.target.closest('[data-allow]');if(!b)return
  el.hidden=true;let yes=b.dataset.allow==='yes';put(key,yes?'yes':'no')
- if(yes)start();else{window.ym?.(114376193,'destruct');d=null;put(anon,null);put(session,null,sessionStorage)}
+ if(yes)start();else{try{window.ym?.(114376193,'destruct')}catch{};d=null;put(anon,null);put(session,null,sessionStorage)}
  }
 }
 document.body.insertAdjacentHTML('beforeend','<section hidden id="visitConsent" aria-label="Аналитика"><div>Разрешить аналитику сайта?</div><p>Чтобы улучшать расчёт, мы учитываем источник перехода, клики и время на сайте. Без содержимого форм. Решение можно изменить внизу страницы.</p><button data-allow="yes">Разрешить</button><button data-allow="no">Без аналитики</button></section>')

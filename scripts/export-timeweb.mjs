@@ -68,5 +68,7 @@ const nextHome = await readFile(path.join(projectRoot, "release34/index.html"), 
 if (!nextHome.includes("https://os.ikioma.ru/api/public/leads") || !nextHome.includes("window.IKI_LIVE=true")) throw Error("Incomplete website release");
 await writeFile(path.join(outputDir, "vela-original.html"), original);
 await cp(path.join(projectRoot, "release34"), outputDir, { recursive:true, force:false });
-await writeFile(path.join(outputDir,"index.html"),nextHome);
+const seo = [...original.matchAll(/<meta[^>]+(?:property="og:|name="twitter:)[^>]*>|<script[^>]+type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi)].map(m=>m[0]).join("");
+if (!seo.includes("application/ld+json")) throw Error("Missing structured data");
+await writeFile(path.join(outputDir,"index.html"),nextHome.replace("<style>",()=>seo+"<style>"));
 
