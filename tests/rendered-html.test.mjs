@@ -4,7 +4,7 @@ import test from "node:test";
 
 const root = new URL("../timeweb-dist/", import.meta.url);
 const load = path => readFile(new URL(path, root), "utf8");
-const html = await load("index.html");
+const html = await load("vela-original.html");
 const compact = value => value.replace(/<!-- -->/g, "").replace(/[\u00a0\u202f]/g, " ");
 const plain = compact(html);
 const assets = await readdir(new URL("assets/", root));
@@ -98,7 +98,7 @@ test("marketing and the v2 receipt are wired to the existing lead receiver", asy
 });
 
 test("loads Yandex Metrika 114376193 near the start of every exported page", async () => {
-  const pages = ["index.html", "objects/index.html", "404.html", ...["na-svoem-uchastke", "semejnaya-ipoteka", "zemlya-i-dom", "privacy", "consent", "requisites", "contacts", "calculation-terms"].map(route => route + "/index.html")];
+  const pages = ["vela-original.html", "objects/index.html", "404.html", ...["na-svoem-uchastke", "semejnaya-ipoteka", "zemlya-i-dom", "privacy", "consent", "requisites", "contacts", "calculation-terms"].map(route => route + "/index.html")];
   for (const page of pages) {
     const document = await load(page);
     assert.equal((document.match(/id="yandex-metrika"/g) || []).length, 1, page);
@@ -151,3 +151,12 @@ test("Kelosi customer scope and total are distinct from the VELA catalog", async
   assert.doesNotMatch(page,/себестоимость|накладные расходы|вклад сторон/i);
   await access(new URL("journal/kelosi.pdf",root));
 });
+
+test("public homepage preserves live application, tracking, structured data and recovery page", async()=>{
+ const main=await load("index.html"),visits=await load("visit.js");
+ for (const token of ["https://os.ikioma.ru/api/public/leads","window.IKI_LIVE=true","application/ld+json","name=\"phone\"","lead_success","/visit.js","/vela-original.html","https://os.ikioma.ru"]) assert.ok(main.includes(token),token);
+ assert.doesNotMatch(main,/noindex,nofollow|Проверить заявку →|Тестовая версия\. Данные не отправлены/);
+ for (const token of ["114376193","https://os.ikioma.ru/api/public/visit","ik-consent-1"]) assert.ok(visits.includes(token));
+ for(const item of ["hero.webp","journal/kelosi.pdf","sip/panel.webp","consent.css","vela/plan.pdf"])await access(new URL(item,root))
+});
+
